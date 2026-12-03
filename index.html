@@ -828,18 +828,20 @@ async function renderTrackerDashboard(){
   S.screen='tracker';
   $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>جاري تحميل بيانات المتدربين…</div></div>';
   let users;
-  try{users=await fbGet('users');}
+  try{users=await plLoadUsers();}
   catch(error){
     console.error('Tracker users read error',error);
-    renderSimple('🔒','Access restricted','حساب المدرب محتاج صلاحية قراءة بيانات المتدربين من Firebase Rules. الواجهة جاهزة، لكن القراءة مرفوضة من قاعدة البيانات.');
+    renderSimple('🔒','Access restricted','تعذر تحميل المتدربين المسجلين من حسابك. راجع صلاحيات Firebase Rules.');
     return;
   }
-  if(!users||typeof users!=='object'){
-    renderSimple('📊','Trainee Tracking','مفيش بيانات متدربين متاحة للعرض حاليًا.');
+  if(!users||!users.length){
+    TRACKER_ROWS=[];
+    renderSimple('📊','Trainee Tracking','مفيش متدربين قمت بإنشاء حساباتهم حتى الآن.');
     return;
   }
   const counts=await getPublishedCountsByDepartment();
-  TRACKER_ROWS=Object.entries(users).filter(([,user])=>user&&user.role==='employee').map(([username,user])=>{
+  TRACKER_ROWS=users.filter(user=>user&&user.role==='employee').map(user=>{
+    const username=user.username;
     const dept=user.department||'';
     const total=counts[dept]||0;
     const deptProgress=user.contentProgress?.[dept]||{};
@@ -849,13 +851,13 @@ async function renderTrackerDashboard(){
       completed+=Object.values(topicProgress).filter(item=>item&&item.completed).length;
     }
     completed=Math.min(completed,total);
-    return {username,name:String(user.name||username),department:dept||'Not assigned',total,completed,percent:total?Math.round(completed/total*100):0,xp:Number(user.xp)||0,level:Math.max(1,Number(user.level)||1)};
+    return {username,name:String(user.name||username),department:dept||'Not assigned',batchNumber:String(user.batchNumber||'Not assigned'),batchName:String(user.batchName||''),total,completed,percent:total?Math.round(completed/total*100):0,xp:Number(user.xp)||0,level:Math.max(1,Number(user.level)||1)};
   }).sort((a,b)=>b.percent-a.percent||b.xp-a.xp||a.name.localeCompare(b.name));
   const totalAssigned=TRACKER_ROWS.reduce((sum,row)=>sum+row.total,0);
   const totalCompleted=TRACKER_ROWS.reduce((sum,row)=>sum+row.completed,0);
   const average=TRACKER_ROWS.length?Math.round(TRACKER_ROWS.reduce((sum,row)=>sum+row.percent,0)/TRACKER_ROWS.length):0;
-  const rows=TRACKER_ROWS.map((row,index)=>`<tr><td>${index+1}</td><td><strong>${esc(row.name)}</strong><div class="cms-meta">${esc(row.username)}</div></td><td>${esc(row.department)}</td><td>${row.completed} / ${row.total}</td><td><div class="table-progress"><i style="width:${row.percent}%"></i></div><span class="cms-meta">${row.percent}%</span></td><td>${row.xp} XP</td><td>Level ${row.level}</td></tr>`).join('');
-  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · TRAINER WORKSPACE</div><h2>Trainee Tracking</h2><p>تابع تقدم المتدربين بناءً على الدروس المنشورة والمكتملة فعليًا.</p><div class="table-actions" style="margin-top:14px"><button class="subtle-btn" onclick="exportTraineeProgress()">⬇ Export CSV</button><button class="subtle-btn" onclick="renderTrackerDashboard()">↻ Refresh</button></div></section><div class="overview-grid"><div class="overview-stat"><div class="stat-number">${TRACKER_ROWS.length}</div><div class="stat-caption">Total Trainees</div></div><div class="overview-stat"><div class="stat-number">${average}%</div><div class="stat-caption">Average Completion</div></div><div class="overview-stat"><div class="stat-number">${totalCompleted}</div><div class="stat-caption">Lessons Completed</div></div><div class="overview-stat"><div class="stat-number">${totalAssigned}</div><div class="stat-caption">Assigned Lesson Slots</div></div></div><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainee Progress</h3><span>${TRACKER_ROWS.length} accounts</span></div><div class="content-toolbar"><input id="traineeSearch" class="search-field" type="search" placeholder="Search by name, username or department…" oninput="filterTrainees()"><span class="content-count">Sorted by completion</span></div><div class="data-table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>#</th><th>Trainee</th><th>Department</th><th>Completed</th><th>Progress</th><th>XP</th><th>Level</th></tr></thead><tbody id="traineeRows">${rows||'<tr><td colspan="7">No trainees found.</td></tr>'}</tbody></table></div></section></div>`;
+  const rows=TRACKER_ROWS.map((row,index)=>`<tr><td>${index+1}</td><td><strong>${esc(row.name)}</strong><div class="cms-meta">${esc(row.username)}</div></td><td>${esc(row.department)}</td><td>${esc(row.batchNumber)}</td><td>${row.completed} / ${row.total}</td><td><div class="table-progress"><i style="width:${row.percent}%"></i></div><span class="cms-meta">${row.percent}%</span></td><td>${row.xp} XP</td><td>Level ${row.level}</td></tr>`).join('');
+  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · TRAINER WORKSPACE</div><h2>Trainee Tracking</h2><p>تابع تقدم المتدربين بناءً على الدروس المنشورة والمكتملة فعليًا.</p><div class="table-actions" style="margin-top:14px"><button class="subtle-btn" onclick="exportTraineeProgress()">⬇ Export CSV</button><button class="subtle-btn" onclick="renderTrackerDashboard()">↻ Refresh</button></div></section><div class="overview-grid"><div class="overview-stat"><div class="stat-number">${TRACKER_ROWS.length}</div><div class="stat-caption">Total Trainees</div></div><div class="overview-stat"><div class="stat-number">${average}%</div><div class="stat-caption">Average Completion</div></div><div class="overview-stat"><div class="stat-number">${totalCompleted}</div><div class="stat-caption">Lessons Completed</div></div><div class="overview-stat"><div class="stat-number">${totalAssigned}</div><div class="stat-caption">Assigned Lesson Slots</div></div></div><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainee Progress</h3><span>${TRACKER_ROWS.length} accounts</span></div><div class="content-toolbar"><input id="traineeSearch" class="search-field" type="search" placeholder="Search by name, username or department…" oninput="filterTrainees()"><span class="content-count">Sorted by completion</span></div><div class="data-table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>#</th><th>Trainee</th><th>Department</th><th>Batch No.</th><th>Completed</th><th>Progress</th><th>XP</th><th>Level</th></tr></thead><tbody id="traineeRows">${rows||'<tr><td colspan="8">No trainees found.</td></tr>'}</tbody></table></div></section></div>`;
 }
 
 function filterTrainees(){
@@ -863,13 +865,13 @@ function filterTrainees(){
   const filtered=TRACKER_ROWS.filter(row=>[row.name,row.username,row.department].join(' ').toLowerCase().includes(query));
   const body=$('traineeRows');
   if(!body)return;
-  body.innerHTML=filtered.map((row,index)=>`<tr><td>${index+1}</td><td><strong>${esc(row.name)}</strong><div class="cms-meta">${esc(row.username)}</div></td><td>${esc(row.department)}</td><td>${row.completed} / ${row.total}</td><td><div class="table-progress"><i style="width:${row.percent}%"></i></div><span class="cms-meta">${row.percent}%</span></td><td>${row.xp} XP</td><td>Level ${row.level}</td></tr>`).join('')||'<tr><td colspan="7">No matching trainees.</td></tr>';
+  body.innerHTML=filtered.map((row,index)=>`<tr><td>${index+1}</td><td><strong>${esc(row.name)}</strong><div class="cms-meta">${esc(row.username)}</div></td><td>${esc(row.department)}</td><td>${esc(row.batchNumber)}</td><td>${row.completed} / ${row.total}</td><td><div class="table-progress"><i style="width:${row.percent}%"></i></div><span class="cms-meta">${row.percent}%</span></td><td>${row.xp} XP</td><td>Level ${row.level}</td></tr>`).join('')||'<tr><td colspan="8">No matching trainees.</td></tr>';
 }
 
 function exportTraineeProgress(){
   if(!TRACKER_ROWS.length){alert('No trainee records to export.');return;}
-  const headers=['Name','Username','Department','Completed Lessons','Total Lessons','Progress %','XP','Level'];
-  const rows=TRACKER_ROWS.map(row=>[row.name,row.username,row.department,row.completed,row.total,row.percent,row.xp,row.level]);
+  const headers=['Name','Username','Department','Batch Number','Completed Lessons','Total Lessons','Progress %','XP','Level'];
+  const rows=TRACKER_ROWS.map(row=>[row.name,row.username,row.department,row.batchNumber,row.completed,row.total,row.percent,row.xp,row.level]);
   const csv=[headers,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
@@ -979,7 +981,17 @@ const PL_DEPTS=['corporate','consumer','technical','non-telecom'];
 const PL_TOPICS=['rateplan','service','process','tnps'];
 const plNow=()=>Date.now();
 const plId=()=>db.ref(PLATFORM_ROOT).push().key;
-const plRead=async path=>{try{return await fbGet(PLATFORM_ROOT+'/'+path)}catch(e){console.error('Platform read:',path,e);throw e}};
+const plRead=async path=>{try{
+  if(plIsTrainer()&&(path==='batches'||path.startsWith('batches/'))){
+    if(path==='batches'){
+      const snap=await db.ref(PLATFORM_ROOT+'/batches').orderByChild('trainerUsername').equalTo(S.username).once('value');
+      return snap.val();
+    }
+    const batch=await fbGet(PLATFORM_ROOT+'/'+path);
+    return batch&&plCanSeeBatch(batch)?batch:null;
+  }
+  return await fbGet(PLATFORM_ROOT+'/'+path);
+}catch(e){console.error('Platform read:',path,e);throw e}};
 const plWrite=async(path,value)=>{await db.ref(PLATFORM_ROOT+'/'+path).set(value);return value};
 const plUpdate=async(path,value)=>{await db.ref(PLATFORM_ROOT+'/'+path).update(value);return value};
 const plRemove=async path=>db.ref(PLATFORM_ROOT+'/'+path).remove();
@@ -990,42 +1002,43 @@ const plIsTrainee=()=>S.role==='employee';
 const plCanManage=()=>plIsAdmin()||plIsTrainer();
 const plSafe=(v)=>esc(v??'');
 function plToast(msg){const box=$('errorBox');if(!box)return;box.textContent=msg;box.style.cssText='display:block;position:fixed;bottom:18px;left:18px;z-index:99999;background:#17171b;color:#fff;border:1px solid rgba(255,255,255,.25);padding:14px 18px;border-radius:12px;font-size:13px;line-height:1.5;max-width:min(520px,90vw);box-shadow:0 8px 28px rgba(0,0,0,.35)';clearTimeout(window.__plToastTimer);window.__plToastTimer=setTimeout(()=>{box.style.display='none'},7000)}
-function plNav(){const host=$('extendedNav');if(!host)return;let groups=[];if(plIsAdmin())groups=[['ADMIN WORKSPACE',[['users','👥 User Management'],['batches','🗂️ Batches'],['exams','📝 Exams & Question Bank'],['assignments','🎯 Learning Assignments'],['notifications','🔔 Notifications'],['reports','📈 Analytics & Reports'],['certificates','🏅 Certificates'],['feedback','💬 Feedback'],['governance','🛡️ Content Governance']]]];else if(plIsTrainer())groups=[['TRAINER WORKSPACE',[['batches','🗂️ My Batches'],['exams','📝 Exams'],['assignments','🎯 Assignments'],['notifications','🔔 Notifications'],['reports','📈 Performance Reports'],['feedback','💬 Feedback']]]];else groups=[['MY LEARNING',[['assignments','🎯 My Assignments'],['exams','📝 My Exams'],['notifications','🔔 Notifications'],['certificates','🏅 My Certificates'],['feedback','💬 Feedback']]]];host.innerHTML=groups.map(([label,items])=>`<div class="module-nav-label">${label}</div>${items.map(([id,title])=>`<button class="module-nav" onclick="go('${id}')">${title}</button>`).join('')}`).join('')}
+function plNav(){const host=$('extendedNav');if(!host)return;let groups=[];if(plIsAdmin())groups=[['ADMIN WORKSPACE',[['users','👥 User Management'],['batches','🗂️ Batches'],['exams','📝 Exams & Question Bank'],['assignments','🎯 Learning Assignments'],['notifications','🔔 Notifications'],['reports','📈 Analytics & Reports'],['certificates','🏅 Certificates'],['feedback','💬 Feedback'],['governance','🛡️ Content Governance']]]];else if(plIsTrainer())groups=[['TRAINER WORKSPACE',[['users','👥 My Trainees'],['batches','🗂️ My Batches']]]];else groups=[['MY LEARNING',[['assignments','🎯 My Assignments'],['exams','📝 My Exams'],['notifications','🔔 Notifications'],['certificates','🏅 My Certificates'],['feedback','💬 Feedback']]]];host.innerHTML=groups.map(([label,items])=>`<div class="module-nav-label">${label}</div>${items.map(([id,title])=>`<button class="module-nav" onclick="go('${id}')">${title}</button>`).join('')}`).join('')}
 function plHeader(kicker,title,desc,actions=''){return `<section class="hero-panel"><div class="kicker">${kicker}</div><h2>${title}</h2><p>${desc}</p>${actions?`<div class="table-actions" style="margin-top:14px">${actions}</div>`:''}</section>`}
 function plField(label,id,placeholder='',type='text',wide=false){return `<label class="${wide?'wide':''}" style="display:block"><span class="module-muted">${label}</span><input id="${id}" class="module-input" type="${type}" placeholder="${placeholder}"></label>`}
 function plSelect(label,id,options,wide=false){return `<label class="${wide?'wide':''}" style="display:block"><span class="module-muted">${label}</span><select id="${id}" class="module-select">${options.map(([v,t])=>`<option value="${plSafe(v)}">${plSafe(t)}</option>`).join('')}</select></label>`}
 function plArea(label,id,placeholder='',wide=true){return `<label class="${wide?'wide':''}" style="display:block"><span class="module-muted">${label}</span><textarea id="${id}" class="module-area" placeholder="${placeholder}"></textarea></label>`}
 function plEmpty(msg){return `<div class="module-empty">${msg}</div>`}
 function plRows(items,empty='No records yet.',render=null){return items.length?`<div class="module-list">${items.map(x=>render?render(x):`<div class="module-row"><div><h4>${plSafe(x.title||x.name||'Untitled')}</h4><p>${plSafe(x.description||'')}</p></div></div>`).join('')}</div>`:plEmpty(empty)}
-async function plLoadUsers(){const users=await fbGet('users');return plObj(users).map(x=>({username:x.id,...x}))}
+async function plLoadUsers(){let users;if(plIsTrainer()){const snap=await db.ref('users').orderByChild('createdByTrainer').equalTo(S.username).once('value');users=snap.val()}else users=await fbGet('users');return plObj(users).map(x=>({username:x.id,...x})).filter(u=>!plIsTrainer()||(u.role==='employee'&&u.createdByTrainer===S.username))}
 async function plMyBatchIds(){if(plIsAdmin())return null;const batches=plObj(await plRead('batches'));return batches.filter(b=>b.trainer===S.username||b.trainerUsername===S.username||String(b.trainers||'').split(',').map(x=>x.trim()).includes(S.username)).map(b=>b.id)}
-function plCanSeeBatch(batch){return plIsAdmin()||batch.trainer===S.username||batch.trainerUsername===S.username||String(batch.trainers||'').split(',').map(x=>x.trim()).includes(S.username)}
+function plCanSeeBatch(batch){return plIsAdmin()||!!(plIsTrainer()&&batch&&(batch.trainerUsername===S.username||batch.trainer===S.username))}
 async function plRenderBatches(){
   if(!plCanManage()){renderSimple('🔒','Access denied','Batch management is for Admin and Trainer accounts.');return}
   S.screen='batches';$('mainArea').innerHTML='<div class="loading">Loading batches…</div>';
   let [rawBatches,users]=await Promise.all([plRead('batches'),plLoadUsers()]);
   let batches=plObj(rawBatches).filter(b=>plCanSeeBatch(b));
   const trainers=users.filter(u=>['tracker','trainer'].includes(u.role)&&!u.disabled);
-  const trainees=users.filter(u=>u.role==='employee'&&!u.disabled);
-  const form=plIsAdmin()?`<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Create Training Batch</h3><span>Admin</span></div><div class="module-form">${plField('Batch name','plBatchName','e.g. CC Batch 04')}${plField('Start date','plBatchStart','','date')}${plField('End date','plBatchEnd','','date')}${plSelect('Assigned trainer','plBatchTrainer',[['','Select trainer'],...trainers.map(t=>[t.username,t.name||t.username])])}${plSelect('Department','plBatchDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}${plSelect('Status','plBatchStatus',[['active','Active'],['planned','Planned'],['completed','Completed']])}<label class="wide" style="display:block"><span class="module-muted">Add trainees (you can select multiple)</span><select id="plBatchUsers" class="module-select" multiple size="5">${trainees.map(t=>`<option value="${plSafe(t.username)}">${plSafe(t.name||t.username)} · ${plSafe(t.username)}</option>`).join('')}</select></label><div class="wide"><button class="module-btn primary" onclick="plCreateBatch()">＋ Create Batch</button></div></div></section>`:'';
-  const cards=batches.map(b=>`<div class="module-row"><div><h4>${plSafe(b.name)}</h4><p>${plSafe(b.department)} · Trainer: ${plSafe(b.trainer||'Not assigned')} · ${plSafe(b.status||'active')} · ${plSafe(b.startDate||'')}</p><p>${(b.trainees||[]).length} trainees</p></div><div class="module-actions">${plIsAdmin()?`<button class="module-btn" onclick="plEditBatch('${b.id}')">Edit / Reassign trainer</button><button class="module-btn danger" onclick="plDeleteBatch('${b.id}')">Delete</button>`:''}<button class="module-btn" onclick="plBatchDetails('${b.id}')">Manage trainees</button></div></div>`).join('');
-  $('mainArea').innerHTML=`<div class="content">${plHeader('OPERATIONS','Batch Management','Create cohorts, assign a trainer, add trainees, and move learners between trainers and batches.')}${form}<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>${plIsAdmin()?'All Training Batches':'Assigned Batches'}</h3><span>${batches.length} batches</span></div>${cards?`<div class="module-list">${cards}</div>`:plEmpty('No batches created yet.')}</section></div>`;
+  const trainees=users.filter(u=>u.role==='employee'&&!u.disabled&&(plIsAdmin()||u.createdByTrainer===S.username));
+  const form=`<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Create Training Batch</h3><span>${plIsAdmin()?'Admin':'Trainer'}</span></div><div class="module-form">${plField('Batch name','plBatchName','e.g. CC Batch 04')}${plField('Batch number / code','plBatchNumber','e.g. CC-0426-01')}${plField('Start date','plBatchStart','','date')}${plField('End date','plBatchEnd','','date')}${plIsAdmin()?plSelect('Assigned trainer','plBatchTrainer',[['','Select trainer'],...trainers.map(t=>[t.username,t.name||t.username])]):''}${plSelect('Department','plBatchDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}${plSelect('Status','plBatchStatus',[['active','Active'],['planned','Planned'],['completed','Completed']])}<label class="wide" style="display:block"><span class="module-muted">Add trainees (you can select multiple)</span><select id="plBatchUsers" class="module-select" multiple size="5">${trainees.map(t=>`<option value="${plSafe(t.username)}">${plSafe(t.name||t.username)} · ${plSafe(t.username)}</option>`).join('')}</select></label><div class="wide"><button class="module-btn primary" onclick="plCreateBatch()">＋ Create Batch</button></div></div></section>`;
+  const cards=batches.map(b=>`<div class="module-row"><div><h4>${plSafe(b.name)}</h4><p>${plSafe(b.batchNumber||b.batchCode||'No batch number')} · ${plSafe(b.department)} · Trainer: ${plSafe(b.trainer||'Not assigned')} · ${plSafe(b.status||'active')} · ${plSafe(b.startDate||'')}</p><p>${(b.trainees||[]).length} trainees</p></div><div class="module-actions">${plIsAdmin()?`<button class="module-btn" onclick="plEditBatch('${b.id}')">Edit / Reassign trainer</button><button class="module-btn danger" onclick="plDeleteBatch('${b.id}')">Delete</button>`:''}<button class="module-btn" onclick="plBatchDetails('${b.id}')">Manage trainees</button></div></div>`).join('');
+  $('mainArea').innerHTML=`<div class="content">${plHeader('OPERATIONS','Batch Management','Create cohorts, assign a trainer, add trainees, and move learners between trainers and batches.')}${form}<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>${plIsAdmin()?'All Training Batches':'My Batches'}</h3><span>${batches.length} batches</span></div>${cards?`<div class="module-list">${cards}</div>`:plEmpty('No batches created yet.')}</section></div>`;
 }
 async function plCreateBatch(){
-  if(!plIsAdmin())return;
+  if(!plCanManage())return;
   const name=$('plBatchName')?.value.trim();if(!name)return plToast('Enter a batch name first.');
-  const trainer=$('plBatchTrainer').value;const trainerUser=trainer?await fbGet('users/'+trainer):null;
+  const batchNumber=$('plBatchNumber')?.value.trim();if(!batchNumber)return plToast('Enter a batch number / code.');
+  const trainer=plIsAdmin()?$('plBatchTrainer').value:S.username;const trainerUser=trainer?await fbGet('users/'+trainer):null;
   if(trainer&&(!trainerUser||!['tracker','trainer'].includes(trainerUser.role)||trainerUser.disabled))return plToast('Choose a valid active Trainer account.');
   const selected=[...($('plBatchUsers')?.selectedOptions||[])].map(o=>o.value);
   const unique=[...new Set(selected)];const records=await Promise.all(unique.map(async username=>({username,user:await fbGet('users/'+username)})));
-  const invalid=records.filter(x=>!x.user||x.user.role!=='employee'||x.user.disabled);
-  if(invalid.length)return plToast('Some selected trainees are invalid or inactive.');
+  const invalid=records.filter(x=>!x.user||x.user.role!=='employee'||x.user.disabled||(plIsTrainer()&&x.user.createdByTrainer!==S.username));
+  if(invalid.length)return plToast('Some selected trainees are invalid, inactive, or not created by your account.');
   const id=plId(),department=$('plBatchDept').value;
   if(records.some(x=>x.user.department&&x.user.department!==department))return plToast('All selected trainees must belong to the selected department.');
-  const data={name,department,trainer,trainerUsername:trainer,startDate:$('plBatchStart').value,endDate:$('plBatchEnd').value,status:$('plBatchStatus').value,trainees:unique,createdBy:S.username,createdAt:plNow()};
+  const data={name,batchNumber,batchCode:batchNumber,department,trainer,trainerUsername:trainer,createdBy:S.username,createdAt:plNow(),startDate:$('plBatchStart').value,endDate:$('plBatchEnd').value,status:$('plBatchStatus').value,trainees:unique};
   try{
     const updates={};updates['platform/batches/'+id]=data;
-    for(const username of unique){const u=records.find(x=>x.username===username).user;const oldId=u.batchId;if(oldId&&oldId!==id){const old=await plRead('batches/'+oldId);if(old)updates['platform/batches/'+oldId+'/trainees']=(old.trainees||[]).filter(x=>x!==username)}updates['users/'+username+'/batchId']=id;updates['users/'+username+'/batchName']=name;updates['users/'+username+'/department']=department;}
+    for(const username of unique){const u=records.find(x=>x.username===username).user;const oldId=u.batchId;if(oldId&&oldId!==id){const old=await plRead('batches/'+oldId);if(old)updates['platform/batches/'+oldId+'/trainees']=(old.trainees||[]).filter(x=>x!==username)}updates['users/'+username+'/batchId']=id;updates['users/'+username+'/batchName']=name;updates['users/'+username+'/batchNumber']=batchNumber;updates['users/'+username+'/department']=department;}
     await db.ref().update(updates);await plAudit('Batch created',`batches/${id}`);plToast('Batch created and trainees assigned.');await plRenderBatches();
   }catch(e){console.error(e);plToast('Could not save batch. Check Firebase Rules for platform/batches and users.');}
 }
@@ -1041,7 +1054,7 @@ async function plEditBatch(id){
 async function plBatchDetails(id){
   const b=await plRead('batches/'+id);if(!b||!plCanSeeBatch(b))return;const users=await plLoadUsers();const batches=plObj(await plRead('batches'));
   const members=(b.trainees||[]).map(username=>users.find(x=>x.username===username)||{username,name:username});
-  const html=members.map(u=>`<div class="module-row"><div><h4>${plSafe(u.name||u.username)}</h4><p>${plSafe(u.username)} · ${plSafe(u.department||b.department||'')}</p></div><div class="module-actions">${plIsAdmin()?`<select class="module-select" style="max-width:190px" aria-label="Move trainee to another batch" onchange="plMoveTrainee('${plSafe(u.username)}','${id}',this.value)"><option value="">Remove from this batch</option>${batches.filter(x=>x.id!==id).map(x=>`<option value="${x.id}">${plSafe(x.name)}</option>`).join('')}</select>`:''}</div></div>`).join('');
+  const html=members.map(u=>`<div class="module-row"><div><h4>${plSafe(u.name||u.username)}</h4><p>${plSafe(u.username)} · ${plSafe(u.department||b.department||'')} · Batch: ${plSafe(b.batchNumber||b.batchCode||u.batchNumber||'—')}</p></div><div class="module-actions">${plIsAdmin()?`<select class="module-select" style="max-width:190px" aria-label="Move trainee to another batch" onchange="plMoveTrainee('${plSafe(u.username)}','${id}',this.value)"><option value="">Remove from this batch</option>${batches.filter(x=>x.id!==id).map(x=>`<option value="${x.id}">${plSafe(x.name)}</option>`).join('')}</select>`:''}</div></div>`).join('');
   $('mainArea').innerHTML=`<div class="content">${plHeader('BATCH DETAILS',plSafe(b.name),'Manage the roster and move trainees to another batch.',`<button class="module-btn" onclick="plRenderBatches()">← Back to batches</button>`)}<section class="section-card" style="margin-top:14px"><h3>Trainer: ${plSafe(b.trainer||'Not assigned')} · Roster: ${members.length}</h3>${html||plEmpty('No trainees assigned yet.')}</section></div>`;
 }
 async function plMoveTrainee(username,fromBatchId,toBatchId){
@@ -1061,14 +1074,17 @@ async function plDeleteBatch(id){
 async function plDeleteRecord(type,id){if(!plIsAdmin()||!confirm('Delete this record? This cannot be undone.'))return;try{await plRemove(type+'/'+id);plToast('Deleted.');if(type==='batches')plRenderBatches();else if(type==='exams')plRenderExams();else if(type==='assignments')plRenderAssignments()}catch(e){plToast('Delete denied by Firebase Rules.')}}
 
 async function plRenderUsers(){
- if(!plIsAdmin()){renderSimple('🔒','Access denied','User management is for Admin accounts only.');return}
- S.screen='users';const users=(await plLoadUsers()).filter(u=>['tracker','trainer','employee'].includes(u.role));
- const rows=users.map(u=>`<div class="module-row"><div><h4>${plSafe(u.name||u.username)} ${u.disabled?'· Inactive':''}</h4><p>${plSafe(u.username)} · ${u.role==='employee'?'Trainee':'Trainer'} · ${plSafe(u.department||'No department')} · ${plSafe(u.batchName||'Unassigned')}</p></div><div class="module-actions"><button class="module-btn" onclick="plEditUser('${plSafe(u.username)}')">Edit</button><button class="module-btn danger" onclick="plDeleteUser('${plSafe(u.username)}')">Delete</button></div></div>`).join('');
- $('mainArea').innerHTML=`<div class="content">${plHeader('PEOPLE & ACCESS','User Management','Create Trainer and Trainee accounts, assign roles, and manage account access.')}<section class="section-card" style="margin-top:14px"><h3>Create account</h3><div class="module-form">${plField('Full name','plUserName','Full name')}${plField('Username','plUserUsername','e.g. ahmed.khaled')}${plField('Initial password','plUserPassword','At least 6 characters','password')}${plSelect('Account role','plUserRole',[['tracker','Trainer'],['employee','Trainee']])}${plSelect('Department','plUserDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}<div class="wide"><button class="module-btn primary" onclick="plCreateUser()">＋ Create account</button></div></div><p class="module-muted" style="margin-top:10px">The account is created in Firebase Authentication and its LMS profile is saved in Realtime Database. The current Admin session stays signed in.</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainers & Trainees</h3><span>${users.length} accounts</span></div>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No Trainer or Trainee accounts found.')}</section></div>`;
+ if(!plCanManage()){renderSimple('🔒','Access denied','User management is for Trainer and Admin accounts only.');return}
+ S.screen='users';
+ const all=(await plLoadUsers()).filter(u=>['tracker','trainer','employee'].includes(u.role));
+ const users=plIsAdmin()?all:all.filter(u=>u.role==='employee'&&u.createdByTrainer===S.username);
+ const rows=users.map(u=>{const roleLabel=u.role==='tracker'||u.role==='trainer'?'Trainer':'Trainee';return `<div class="module-row"><div><h4>${plSafe(u.name||u.username)} ${u.disabled?'· Inactive':''}</h4><p>${plSafe(u.username)} · ${roleLabel} · ${plSafe(u.department||'No department')} · Batch: ${plSafe(u.batchNumber||'Not assigned')} · ${plSafe(u.batchName||'Unassigned')}</p></div><div class="module-actions">${plIsAdmin()?`<button class="module-btn" onclick="plEditUser('${plSafe(u.username)}')">Edit</button><button class="module-btn danger" onclick="plDeleteUser('${plSafe(u.username)}')">Delete</button>`:''}</div></div>`}).join('');
+ const roleField=plIsAdmin()?plSelect('Account role','plUserRole',[['tracker','Trainer'],['employee','Trainee']]):'<input id="plUserRole" type="hidden" value="employee">';
+ $('mainArea').innerHTML=`<div class="content">${plHeader('PEOPLE & ACCESS',plIsAdmin()?'User Management':'My Trainees',plIsAdmin()?'Create Trainer and Trainee accounts, assign roles, and manage account access.':'Create trainee accounts, assign them to your batches, and track their batch numbers.') }<section class="section-card" style="margin-top:14px"><h3>Create ${plIsAdmin()?'account':'Trainee account'}</h3><div class="module-form">${plField('Full name','plUserName','Full name')}${plField('Username','plUserUsername','e.g. ahmed.khaled')}${plField('Initial password','plUserPassword','At least 6 characters','password')}${roleField}${plSelect('Department','plUserDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}<div class="wide"><button class="module-btn primary" onclick="plCreateUser()">＋ Create ${plIsAdmin()?'account':'Trainee'}</button></div></div><p class="module-muted" style="margin-top:10px">${plIsAdmin()?'The account is created in Firebase Authentication and its LMS profile is saved in Realtime Database.':'You can create Trainee accounts only. Your trainee list is private to your Trainer account.'}</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>${plIsAdmin()?'Trainers & Trainees':'My Trainees'}</h3><span>${users.length} accounts</span></div>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No trainees created by you yet.')}</section></div>`;
 }
 async function plCreateUser(){
  const btn=document.querySelector('button[onclick="plCreateUser()"]');
- if(!plIsAdmin()){plToast('Access denied: sign in with an Admin account.');return}
+ if(!plCanManage()){plToast('Access denied: sign in with a Trainer or Admin account.');return}
  if(btn){btn.disabled=true;btn.dataset.originalText=btn.innerHTML;btn.innerHTML='Connecting to Firebase…';}
  const name=($('plUserName')?.value||'').trim();
  const username=($('plUserUsername')?.value||'').trim().toLowerCase();
@@ -1080,7 +1096,8 @@ async function plCreateUser(){
    if(!name||!username||!password)throw new Error('Fill in Full name, Username and Initial password.');
    if(!/^[a-z0-9._-]{3,30}$/.test(username))throw new Error('Username must be 3–30 characters using letters, numbers, dot, dash or underscore.');
    if(password.length<6)throw new Error('Password must contain at least 6 characters.');
-   if(!['tracker','employee'].includes(role))throw new Error('Select Trainer or Trainee.');
+   if(plIsTrainer()&&role!=='employee')throw new Error('Trainers can create Trainee accounts only.');
+   if(!plIsTrainer()&&!['tracker','employee'].includes(role))throw new Error('Select Trainer or Trainee.');
    let existing;
    try{existing=await fbGet('users/'+username)}
    catch(e){throw new Error('Cannot check the Realtime Database users path. Firebase Database Rules must allow the signed-in Admin to read /users. Firebase says: '+(e.message||e.code||'permission denied'))}
@@ -1103,7 +1120,7 @@ async function plCreateUser(){
      throw new Error(messages[e.code]||('Firebase Authentication failed: '+(e.message||e.code||'unknown error')));
    }
    createdUser=credential.user;
-   const profile={name,username,email,uid:createdUser.uid,role,department,xp:0,level:1,streak:0,badges:[],createdAt:Date.now(),createdBy:S.username,disabled:false};
+   const profile={name,username,email,uid:createdUser.uid,role,department,createdByTrainer:plIsTrainer()?S.username:null,xp:0,level:1,streak:0,badges:[],createdAt:Date.now(),createdBy:S.username,disabled:false};
    if(btn)btn.innerHTML='Saving profile to Realtime Database…';
    try{
      await db.ref('users/'+username).set(profile);
@@ -1357,7 +1374,7 @@ renderHome=async function(){if(plIsAdmin()){await plRenderAdminHome();return}awa
 const plOriginalRenderShell=renderShell;
 renderShell=function(){plOriginalRenderShell();plNav()};
 const plOriginalGo=go;
-go=async function(screen){const modules={users:plRenderUsers,batches:plRenderBatches,assignments:plRenderAssignments,exams:plRenderExams,notifications:plRenderNotifications,reports:plRenderReports,certificates:plRenderCertificates,feedback:plRenderFeedback,governance:plRenderGovernance};if(modules[screen]){S.screen=screen;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if($('sidebar')?.classList.contains('open'))$('sidebar').classList.remove('open');try{await modules[screen]()}catch(e){console.error('Module error',screen,e);renderSimple('⚠️','Unable to load this section','Check your Firebase connection and database permissions, then try again.')}return}return plOriginalGo(screen)};
+go=async function(screen){const modules={users:plRenderUsers,batches:plRenderBatches,assignments:plRenderAssignments,exams:plRenderExams,notifications:plRenderNotifications,reports:plRenderReports,certificates:plRenderCertificates,feedback:plRenderFeedback,governance:plRenderGovernance};if(plIsTrainer()&&!['users','batches','tracker'].includes(screen)){renderSimple('🔒','Access denied','This section is not available to Trainer accounts.');return}if(modules[screen]){S.screen=screen;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if($('sidebar')?.classList.contains('open'))$('sidebar').classList.remove('open');try{await modules[screen]()}catch(e){console.error('Module error',screen,e);renderSimple('⚠️','Unable to load this section','Check your Firebase connection and database permissions, then try again.')}return}return plOriginalGo(screen)};
 
 </script>
 </body></html>
