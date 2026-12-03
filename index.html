@@ -210,6 +210,45 @@ html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong
 @media(max-width:900px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-panels{grid-template-columns:1fr}}
 @media(max-width:520px){.admin-hero{padding:20px}.admin-hero h2{font-size:23px}.admin-kpi{padding:12px}.admin-kpi-value{font-size:22px}.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-bar-row{grid-template-columns:82px 1fr 24px;gap:7px}}
 
+
+/* ===== DESKTOP SIDEBAR LAYOUT FIX ===== */
+@media (min-width:821px){
+  .side{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    height:auto;
+  }
+  #extendedNav{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    max-height:none!important;
+    padding-bottom:10px;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.28) transparent;
+  }
+  .profile{
+    position:relative;
+    inset:auto;
+    flex:0 0 auto;
+    margin-top:10px;
+    padding-top:14px;
+    background:#0b0b0d;
+  }
+  .main{
+    margin-inline-start:0!important;
+    margin-right:250px!important;
+    margin-left:0!important;
+    min-width:0;
+  }
+  html[dir="ltr"] .main{
+    margin-right:0!important;
+    margin-left:250px!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1069,7 +1108,46 @@ async function plRenderReports(){if(!plCanManage()){renderSimple('🔒','Access 
 function plExportReport(){if(!plIsAdmin()&&!plIsTrainer())return;plLoadUsers().then(users=>{const rows=users.filter(u=>u.role==='employee').map(u=>[u.name||u.username,u.username,u.department||'',u.batchName||'',u.xp||0,u.level||1]);const csv=[['Name','Username','Department','Batch','XP','Level'],...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='eand-advocate-report.csv';a.click();URL.revokeObjectURL(url)})}
 async function plRenderCertificates(){S.screen='certificates';const certs=plObj(await plRead('certificates'));if(plCanManage()){const users=await plLoadUsers();const rows=certs.map(c=>`<div class="module-row"><div><h4>${plSafe(c.title)} · ${plSafe(c.traineeName||c.username)}</h4><p>${plSafe(c.username)} · ${new Date(c.issuedAt||0).toLocaleDateString()} · ${plSafe(c.certificateCode)}</p></div><span class="module-tag ok">Issued</span></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('RECOGNITION','Certificates','Issue and maintain a verifiable record of learning achievements.')}${plIsAdmin()?`<section class="section-card" style="margin-top:14px"><h3>Issue Certificate</h3><div class="module-form">${plField('Trainee username','plCertUser','username')}${plField('Certificate title','plCertTitle','Learning Achievement')}${plArea('Achievement description','plCertDesc','Completed the required learning and assessment.') }<div class="wide"><button class="module-btn primary" onclick="plIssueCertificate()">＋ Issue Certificate</button></div></div></section>`:''}<section class="section-card" style="margin-top:14px"><h3>Issued Certificates</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No certificates issued yet.')}</section></div>`;return}const mine=certs.filter(c=>c.username===S.username);const html=mine.map(c=>`<div class="module-row"><div><h4>🏅 ${plSafe(c.title)}</h4><p>${plSafe(c.description)} · ${new Date(c.issuedAt||0).toLocaleDateString()} · ID ${plSafe(c.certificateCode)}</p></div><button class="module-btn" onclick="plPrintCertificate('${c.id}')">View / Print</button></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('MY ACHIEVEMENTS','My Certificates','Your verified learning achievements.')}<section class="section-card" style="margin-top:14px">${html?`<div class="module-list">${html}</div>`:plEmpty('No certificates yet. Keep learning and completing assessments.')}</section></div>`}
 async function plIssueCertificate(){if(!plIsAdmin())return;const username=$('plCertUser').value.trim(),title=$('plCertTitle').value.trim();if(!username||!title)return plToast('Enter a username and certificate title.');const user=await fbGet('users/'+username);if(!user)return plToast('User not found.');const id=plId(),code='EA-'+id.slice(-8).toUpperCase();try{await plWrite('certificates/'+id,{username,traineeName:user.name||username,title,description:$('plCertDesc').value.trim(),certificateCode:code,issuedAt:plNow(),issuedBy:S.username});plToast('Certificate issued.');plRenderCertificates()}catch(e){plToast('Could not issue certificate.')}}
-async function plPrintCertificate(id){const c=await plRead('certificates/'+id);if(!c||c.username!==S.username)return;const w=window.open('','_blank');if(!w)return plToast('Allow pop-ups to print the certificate.');w.document.write(`<html><head><title>e& Advocate Certificate</title><style>body{font-family:Arial;text-align:center;padding:60px;color:#171717}.frame{border:8px double #d6002a;padding:55px}h1{color:#d6002a;font-size:34px}p{font-size:18px}.code{color:#666;font-size:12px}</style></head><body><div class="frame"><h2>etisalat e& · ADVOCATE</h2><h1>Certificate of Achievement</h1><p>This certificate is proudly presented to</p><h2>${plSafe(c.traineeName)}</h2><p>For successfully achieving</p><h2>${plSafe(c.title)}</h2><p>${plSafe(c.description)}</p><p class="code">Certificate ID: ${plSafe(c.certificateCode)} · ${new Date(c.issuedAt).toLocaleDateString()}</p></div></body></html>`);w.document.close();w.focus();w.print()}
+async function plPrintCertificate(id){const c=await plRead('certificates/'+id);if(!c||c.username!==S.username)return;const w=window.open('','_blank');if(!w)return plToast('Allow pop-ups to print the certificate.');w.document.write(`<html><head><title>e& Advocate Certificate</title><style>body{font-family:Arial;text-align:center;padding:60px;color:#171717}.frame{border:8px double #d6002a;padding:55px}h1{color:#d6002a;font-size:34px}p{font-size:18px}.code{color:#666;font-size:12px}
+/* ===== DESKTOP SIDEBAR LAYOUT FIX ===== */
+@media (min-width:821px){
+  .side{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    height:auto;
+  }
+  #extendedNav{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    max-height:none!important;
+    padding-bottom:10px;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.28) transparent;
+  }
+  .profile{
+    position:relative;
+    inset:auto;
+    flex:0 0 auto;
+    margin-top:10px;
+    padding-top:14px;
+    background:#0b0b0d;
+  }
+  .main{
+    margin-inline-start:0!important;
+    margin-right:250px!important;
+    margin-left:0!important;
+    min-width:0;
+  }
+  html[dir="ltr"] .main{
+    margin-right:0!important;
+    margin-left:250px!important;
+  }
+}
+
+</style></head><body><div class="frame"><h2>etisalat e& · ADVOCATE</h2><h1>Certificate of Achievement</h1><p>This certificate is proudly presented to</p><h2>${plSafe(c.traineeName)}</h2><p>For successfully achieving</p><h2>${plSafe(c.title)}</h2><p>${plSafe(c.description)}</p><p class="code">Certificate ID: ${plSafe(c.certificateCode)} · ${new Date(c.issuedAt).toLocaleDateString()}</p></div></body></html>`);w.document.close();w.focus();w.print()}
 async function plRenderFeedback(){S.screen='feedback';const items=plObj(await plRead('feedback'));if(plCanManage()){const rows=items.map(f=>`<div class="module-row"><div><h4>${plSafe(f.subject)} · ${plSafe(f.username)}</h4><p>${plSafe(f.category)} · ${plSafe(f.message)}</p></div><span class="module-tag">${plSafe(f.status||'Open')}</span></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('VOICE OF LEARNERS','Learning Feedback','Review feedback and identify content that needs clarification or updating.')}<section class="section-card" style="margin-top:14px">${rows?`<div class="module-list">${rows}</div>`:plEmpty('No feedback received yet.')}</section></div>`;return}const rows=items.filter(f=>f.username===S.username).map(f=>`<div class="module-row"><div><h4>${plSafe(f.subject)}</h4><p>${plSafe(f.message)} · ${plSafe(f.status||'Submitted')}</p></div></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('VOICE OF LEARNERS','Share Feedback','Report unclear content, suggest improvements, or share your learning experience.')}<section class="section-card" style="margin-top:14px"><div class="module-form">${plField('Subject','plFbSubject','What is your feedback?')}${plSelect('Category','plFbCategory',[['content','Content issue'],['platform','Platform issue'],['suggestion','Suggestion'],['other','Other']])}${plArea('Your feedback','plFbMessage','Tell us more...')}<div class="wide"><button class="module-btn primary" onclick="plSubmitFeedback()">Submit Feedback</button></div></div></section><section class="section-card" style="margin-top:14px"><h3>My Submissions</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('You have not submitted feedback yet.')}</section></div>`}
 async function plSubmitFeedback(){const subject=$('plFbSubject').value.trim(),message=$('plFbMessage').value.trim();if(!subject||!message)return plToast('Add a subject and feedback message.');try{await plWrite('feedback/'+plId(),{username:S.username,subject,message,category:$('plFbCategory').value,status:'Open',createdAt:plNow(),department:S.user?.department||''});plToast('Feedback submitted.');plRenderFeedback()}catch(e){plToast('Could not submit feedback.')}}
 async function plRenderGovernance(){if(!plIsAdmin()){renderSimple('🔒','Access denied','Content governance is available to Admin only.');return}S.screen='governance';const logs=plObj(await plRead('audit')).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,100);const rows=logs.map(x=>`<div class="module-row"><div><h4>${plSafe(x.action)}</h4><p>${plSafe(x.actor)} · ${plSafe(x.path)} · ${new Date(x.at||0).toLocaleString()}</p></div><span class="module-tag">Audit</span></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('CONTENT QUALITY','Content Governance','Audit trail for changes made through the new platform management workflows.')}<section class="section-card" style="margin-top:14px"><h3>Recent Activity</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('Audit log will appear as governed changes are made.')}</section></div>`}
