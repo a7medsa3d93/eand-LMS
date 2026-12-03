@@ -153,6 +153,63 @@ button:disabled{cursor:not-allowed;opacity:.6}
 @media(max-width:820px){#extendedNav{max-height:calc(100vh - 255px)}}
 @media(max-width:700px){.module-grid{grid-template-columns:1fr}.module-form{grid-template-columns:1fr}.module-form .wide{grid-column:auto}.module-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.module-row{align-items:flex-start;flex-direction:column}.module-actions{width:100%}.module-actions button{flex:1}}
 
+
+/* ===== ADMIN WORKSPACE DASHBOARD ===== */
+.admin-workspace{display:grid;gap:14px}
+.admin-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:26px;background:radial-gradient(circle at 88% 15%,rgba(228,0,43,.2),transparent 34%),linear-gradient(135deg,#19191d,#0b0b0d)}
+.admin-hero:after{content:"e&";position:absolute;right:24px;bottom:-45px;font-size:150px;font-weight:900;color:rgba(255,255,255,.025);pointer-events:none}
+.admin-hero .kicker{letter-spacing:1.2px}
+.admin-hero h2{font-size:28px;margin:7px 0}
+.admin-hero p{max-width:650px;color:var(--muted);font-size:11px;line-height:1.9;margin:0}
+.admin-hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+.admin-hero-actions button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#eee;border-radius:10px;padding:9px 13px;font-size:10px;font-weight:800}
+.admin-hero-actions button.primary{background:var(--red);border-color:var(--red);color:white}
+.admin-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.admin-kpi{min-width:0;border:1px solid var(--line);border-radius:15px;padding:15px;background:linear-gradient(145deg,#151519,#0c0c0e)}
+.admin-kpi-head{display:flex;align-items:center;justify-content:space-between}
+.admin-kpi-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(228,0,43,.11);font-size:16px}
+.admin-kpi-label{color:#92929a;font-size:9px;margin-top:11px}
+.admin-kpi-value{font-size:26px;font-weight:900;line-height:1.35}
+.admin-kpi-note{color:#777;font-size:8px;margin-top:3px}
+.admin-panels{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}
+.admin-panel{min-width:0;border:1px solid var(--line);border-radius:17px;padding:17px;background:linear-gradient(145deg,#141418,#0b0b0d)}
+.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.admin-panel-head h3{font-size:13px;margin:0}
+.admin-panel-head span{font-size:9px;color:#777}
+.admin-bars{display:grid;gap:14px}
+.admin-bar-row{display:grid;grid-template-columns:105px 1fr 28px;gap:9px;align-items:center}
+.admin-bar-name{font-size:9px;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-bar-track{height:8px;background:#08080a;border-radius:99px;overflow:hidden}
+.admin-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#a90025,#ff526f)}
+.admin-bar-count{text-align:end;font-size:9px;color:#ddd;font-weight:800}
+.admin-ops-list{display:grid}
+.admin-op{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.admin-op:last-child{border-bottom:0}
+.admin-op strong{display:block;font-size:10px;color:#eee}
+.admin-op small{display:block;font-size:8px;color:#777;margin-top:4px}
+.admin-op-count{flex-shrink:0;font-size:9px;color:#ff91a4;background:rgba(228,0,43,.08);border:1px solid rgba(228,0,43,.22);padding:5px 8px;border-radius:99px}
+.admin-empty{padding:20px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:#777;font-size:10px;line-height:1.8}
+.admin-table-wrap{width:100%;overflow:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:470px}
+.admin-table th{text-align:start;color:#777;font-size:9px;padding:10px;border-bottom:1px solid var(--line)}
+.admin-table td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05);font-size:9px;color:#ccc}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-person{font-weight:800;color:#eee}
+.admin-person-sub{font-size:8px;color:#777;margin-top:3px}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.admin-shortcut{min-width:0;text-align:start;border:1px solid var(--line);border-radius:13px;padding:13px;background:rgba(255,255,255,.025);color:#eee;transition:.2s}
+.admin-shortcut:hover{border-color:rgba(228,0,43,.45);background:rgba(228,0,43,.06)}
+.admin-shortcut i{display:block;font-style:normal;font-size:19px;margin-bottom:8px}
+.admin-shortcut strong{display:block;font-size:9px}
+.admin-shortcut small{display:block;color:#777;font-size:8px;margin-top:4px;line-height:1.5}
+html[data-theme="light"] .admin-hero{background:radial-gradient(circle at 88% 15%,rgba(228,0,43,.1),transparent 34%),linear-gradient(135deg,#fff,#f7f8fa)}
+html[data-theme="light"] .admin-kpi,html[data-theme="light"] .admin-panel{background:linear-gradient(145deg,#fff,#f7f8fa)}
+html[data-theme="light"] .admin-hero-actions button,html[data-theme="light"] .admin-shortcut{color:var(--text);background:rgba(20,22,28,.035)}
+html[data-theme="light"] .admin-hero-actions button.primary{background:var(--red);color:#fff}
+html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong{color:var(--text)}
+@media(max-width:900px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-panels{grid-template-columns:1fr}}
+@media(max-width:520px){.admin-hero{padding:20px}.admin-hero h2{font-size:23px}.admin-kpi{padding:12px}.admin-kpi-value{font-size:22px}.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-bar-row{grid-template-columns:82px 1fr 24px;gap:7px}}
+
 </style>
 </head>
 <body>
@@ -215,7 +272,7 @@ button:disabled{cursor:not-allowed;opacity:.6}
 </section>
 <section id="appShell">
   <header class="topbar"><div class="top-left"><button class="icon-btn" onclick="toggleSide()">☰</button><div class="brand"><b>e&</b> Advocate</div></div><div class="top-right"><button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button><button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button></div></header>
-  <aside class="side" id="sidebar"><div class="side-title">Navigation</div><nav class="nav"><button id="navHome" class="active" onclick="go('home')">🏠 <span data-ar="الرئيسية" data-en="Home">الرئيسية</span></button><button id="navLearning" onclick="go('learning')">📚 <span data-ar="التعلم" data-en="Learning">التعلم</span></button><button id="navTracker" style="display:none" onclick="go('tracker')">📊 <span data-ar="متابعة المتدربين" data-en="Trainee Tracking">متابعة المتدربين</span></button><button id="navAchievements" onclick="go('achievements')">🏆 <span data-ar="إنجازاتي" data-en="Achievements">إنجازاتي</span></button><button id="navLeaderboard" onclick="go('leaderboard')">🥇 <span data-ar="لوحة الشرف" data-en="Leaderboard">لوحة الشرف</span></button><button id="contentNav" style="display:none" onclick="go('content')">🗂️ <span data-ar="إدارة المحتوى" data-en="Content Manager">إدارة المحتوى</span></button></nav><div id="extendedNav"></div><div class="profile"><div class="profile-row"><div class="avatar" id="avatar">A</div><div><div class="profile-name" id="profileName">—</div><div class="profile-role" id="profileRole">—</div></div></div><button class="nav" style="margin-top:10px;width:100%;text-align:right;border:0;background:transparent;color:#aaa;border-radius:10px;padding:10px;font-size:11px" onclick="logout()">↪ تسجيل الخروج</button></div></aside>
+  <aside class="side" id="sidebar"><div class="side-title">Navigation</div><nav class="nav"><button id="navHome" class="active" onclick="go('home')">🏠 <span data-ar="Home" data-en="Home">Home</span></button><button id="navLearning" onclick="go('learning')">📚 <span data-ar="التعلم" data-en="Learning">التعلم</span></button><button id="navTracker" style="display:none" onclick="go('tracker')">📊 <span data-ar="متابعة المتدربين" data-en="Trainee Tracking">متابعة المتدربين</span></button><button id="navAchievements" onclick="go('achievements')">🏆 <span data-ar="إنجازاتي" data-en="Achievements">إنجازاتي</span></button><button id="navLeaderboard" onclick="go('leaderboard')">🥇 <span data-ar="Leaderboard" data-en="Leaderboard">Leaderboard</span></button><button id="contentNav" style="display:none" onclick="go('content')">🗂️ <span data-ar="Content Manager" data-en="Content Manager">Content Manager</span></button></nav><div id="extendedNav"></div><div class="profile"><div class="profile-row"><div class="avatar" id="avatar">A</div><div><div class="profile-name" id="profileName">—</div><div class="profile-role" id="profileRole">—</div></div></div><button class="nav" style="margin-top:10px;width:100%;text-align:right;border:0;background:transparent;color:#aaa;border-radius:10px;padding:10px;font-size:11px" onclick="logout()">↪ تسجيل الخروج</button></div></aside>
   <main class="main" id="mainArea"><div class="loading"><div><div class="spinner"></div>جاري التحميل…</div></div></main>
 </section>
 <div id="errorBox"></div>
@@ -1022,10 +1079,155 @@ const plOriginalFbSet=fbSet;
 fbSet=async function(path,value){const result=await plOriginalFbSet(path,value);if(String(path).startsWith('content/'))plAudit('Content saved',path);return result};
 // Role-specific home extensions; keep existing learner dashboard intact and add its new shortcuts.
 async function plRenderAdminHome(){
-  $('mainArea').innerHTML='<div class="loading">Loading administration overview…</div>';
-  try{const [users,batches,exams,assignments,feedback]=await Promise.all([plLoadUsers(),plRead('batches'),plRead('exams'),plRead('assignments'),plRead('feedback')]);const trainees=users.filter(u=>u.role==='employee').length,trainers=users.filter(u=>u.role==='tracker').length;const bs=plObj(batches),es=plObj(exams),as=plObj(assignments),fs=plObj(feedback);$('mainArea').innerHTML=`<div class="content">${plHeader('e& ADVOCATE · ADMIN WORKSPACE','Platform Overview','Manage the learning operation from one connected workspace.')}<div class="module-kpis"><div class="module-kpi"><strong>${trainees}</strong><span>Trainees</span></div><div class="module-kpi"><strong>${trainers}</strong><span>Trainers</span></div><div class="module-kpi"><strong>${bs.length}</strong><span>Training batches</span></div><div class="module-kpi"><strong>${es.length}</strong><span>Exams created</span></div></div><div class="module-grid"><section class="module-card"><h3>🗂️ Batch Operations</h3><p>${bs.filter(b=>b.status==='active').length} active batches · ${bs.filter(b=>b.status==='planned').length} planned.</p><button class="module-btn primary" onclick="go('batches')">Manage Batches</button></section><section class="module-card"><h3>📝 Assessments</h3><p>${es.filter(e=>e.published).length} published exams · ${es.filter(e=>!e.published).length} drafts.</p><button class="module-btn primary" onclick="go('exams')">Open Exam Builder</button></section><section class="module-card"><h3>🎯 Learning Delivery</h3><p>${as.length} learning assignments published.</p><button class="module-btn primary" onclick="go('assignments')">Manage Assignments</button></section><section class="module-card"><h3>💬 Learner Voice</h3><p>${fs.filter(f=>f.status==='Open').length} open feedback submissions.</p><button class="module-btn primary" onclick="go('feedback')">Review Feedback</button></section></div><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Management & Insights</h3><span>Quick access</span></div><div class="quick-grid"><button class="quick" onclick="go('notifications')"><strong>🔔</strong>Notifications<small>Targeted updates</small></button><button class="quick" onclick="go('reports')"><strong>📈</strong>Reports<small>Performance data</small></button><button class="quick" onclick="go('certificates')"><strong>🏅</strong>Certificates<small>Achievements</small></button></div></section></div>`}
-  catch(e){console.error(e);renderSimple('⚠️','Admin overview unavailable','Check Firebase access to users and the platform data collections.')}
+  const host=$('mainArea');
+  if(!host)return;
+  host.innerHTML='<div class="loading"><div><div class="spinner"></div>Loading Admin Workspace…</div></div>';
+
+  try{
+    const [users,batches,exams,assignments,feedback,certificates,examResults]=await Promise.all([
+      plLoadUsers(),plRead('batches'),plRead('exams'),plRead('assignments'),
+      plRead('feedback'),plRead('certificates'),plRead('examResults')
+    ]);
+
+    const bs=plObj(batches),es=plObj(exams),as=plObj(assignments);
+    const fs=plObj(feedback),cs=plObj(certificates),allUsers=Array.isArray(users)?users:[];
+    const trainees=allUsers.filter(u=>u.role==='employee');
+    const trainers=allUsers.filter(u=>u.role==='tracker');
+    const activeBatches=bs.filter(b=>String(b.status||'').toLowerCase()==='active');
+    const plannedBatches=bs.filter(b=>String(b.status||'').toLowerCase()==='planned');
+    const publishedExams=es.filter(e=>e.published===true);
+    const draftExams=es.filter(e=>e.published!==true);
+    const openFeedback=fs.filter(f=>String(f.status||'Open').toLowerCase()==='open');
+    const attempts=plObj(examResults).flatMap(exam=>plObj(exam));
+    const passed=attempts.filter(a=>a.passed===true).length;
+    const avgScore=attempts.length?Math.round(attempts.reduce((n,a)=>n+(Number(a.score)||0),0)/attempts.length):null;
+    const passRate=attempts.length?Math.round(passed/attempts.length*100):null;
+
+    const learnerRows=trainees.map(u=>{
+      const progress=u.contentProgress||{};
+      const completed=Object.values(progress)
+        .flatMap(dept=>Object.values(dept||{}))
+        .flatMap(topic=>Object.values(topic||{}))
+        .filter(item=>item&&item.completed===true).length;
+      return {user:u,completed};
+    }).sort((a,b)=>b.completed-a.completed);
+
+    const completedTotal=learnerRows.reduce((n,x)=>n+x.completed,0);
+    const activeLearners=learnerRows.filter(x=>x.completed>0).length;
+    const departments={};
+    trainees.forEach(u=>{
+      const d=u.department||'Not assigned';
+      departments[d]=(departments[d]||0)+1;
+    });
+    const departmentRows=Object.entries(departments).sort((a,b)=>b[1]-a[1]);
+    const maxDept=Math.max(1,...departmentRows.map(x=>x[1]));
+    const deptHTML=departmentRows.length?departmentRows.map(([name,count])=>`
+      <div class="admin-bar-row">
+        <div class="admin-bar-name" title="${plSafe(name)}">${plSafe(name)}</div>
+        <div class="admin-bar-track"><div class="admin-bar-fill" style="width:${Math.round(count/maxDept*100)}%"></div></div>
+        <div class="admin-bar-count">${count}</div>
+      </div>`).join(''):'<div class="admin-empty">No department data available yet.</div>';
+
+    const operations=[
+      ['Training Batches',`${activeBatches.length} active · ${plannedBatches.length} planned`,bs.length+' Total'],
+      ['Exams & Assessments',`${publishedExams.length} published · ${draftExams.length} drafts`,es.length+' Total'],
+      ['Learning Assignments','Assignments created on the platform',as.length+' Total'],
+      ['Learner Feedback','Submissions waiting for review',openFeedback.length+' Open'],
+      ['Certificates','Recognized learning achievements',cs.length+' Issued']
+    ];
+    const operationsHTML=operations.map(([title,sub,count])=>`
+      <div class="admin-op"><div><strong>${title}</strong><small>${sub}</small></div><span class="admin-op-count">${count}</span></div>
+    `).join('');
+
+    const topHTML=learnerRows.slice(0,7).map(({user,completed})=>`
+      <tr>
+        <td><div class="admin-person">${plSafe(user.name||user.username||'Unknown')}</div><div class="admin-person-sub">${plSafe(user.username||'')}</div></td>
+        <td>${plSafe(user.department||'Not assigned')}</td>
+        <td>${plSafe(user.batchName||'Not assigned')}</td>
+        <td><strong>${completed}</strong></td>
+      </tr>`).join('');
+    const recentUsers=[...allUsers].sort((a,b)=>{
+      const av=Date.parse(a.createdAt)||Number(a.createdAt)||0;
+      const bv=Date.parse(b.createdAt)||Number(b.createdAt)||0;
+      return bv-av;
+    }).slice(0,5);
+    const recentHTML=recentUsers.length?recentUsers.map(u=>{
+      const role=u.role==='employee'?'Trainee':u.role==='tracker'?'Trainer':'Admin';
+      return `<div class="admin-op"><div><strong>${plSafe(u.name||u.username||'Unnamed user')}</strong><small>${plSafe(u.username||'')} · ${role}</small></div><span class="admin-op-count">${role}</span></div>`;
+    }).join(''):'<div class="admin-empty">No user records available.</div>';
+
+    host.innerHTML=`
+      <div class="content admin-workspace">
+        <section class="admin-hero">
+          <div class="kicker">e& ADVOCATE · ADMIN WORKSPACE</div>
+          <h2>Platform Overview</h2>
+          <p>Manage your learning operation, monitor learner activity, and access all administration tools from one connected workspace.</p>
+          <div class="admin-hero-actions">
+            <button class="primary" onclick="go('users')">＋ Manage Users</button>
+            <button onclick="go('batches')">Manage Batches</button>
+            <button onclick="plRenderAdminHome()">↻ Refresh Dashboard</button>
+          </div>
+        </section>
+
+        <section class="admin-kpi-grid">
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">👨‍🎓</span></div><div class="admin-kpi-label">TOTAL TRAINEES</div><div class="admin-kpi-value">${trainees.length}</div><div class="admin-kpi-note">${activeLearners} with recorded learning activity</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">👨‍🏫</span></div><div class="admin-kpi-label">TOTAL TRAINERS</div><div class="admin-kpi-value">${trainers.length}</div><div class="admin-kpi-note">Trainer accounts on the platform</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">🗂️</span></div><div class="admin-kpi-label">TRAINING BATCHES</div><div class="admin-kpi-value">${bs.length}</div><div class="admin-kpi-note">${activeBatches.length} active · ${plannedBatches.length} planned</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">📚</span></div><div class="admin-kpi-label">COMPLETED LESSONS</div><div class="admin-kpi-value">${completedTotal}</div><div class="admin-kpi-note">Saved trainee completion records</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">📝</span></div><div class="admin-kpi-label">PUBLISHED EXAMS</div><div class="admin-kpi-value">${publishedExams.length}</div><div class="admin-kpi-note">${draftExams.length} drafts</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">📊</span></div><div class="admin-kpi-label">AVERAGE EXAM SCORE</div><div class="admin-kpi-value">${avgScore===null?'—':avgScore+'%'}</div><div class="admin-kpi-note">${attempts.length} submitted attempts</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">🏆</span></div><div class="admin-kpi-label">EXAM PASS RATE</div><div class="admin-kpi-value">${passRate===null?'—':passRate+'%'}</div><div class="admin-kpi-note">${passed} passed attempts</div></div>
+          <div class="admin-kpi"><div class="admin-kpi-head"><span class="admin-kpi-icon">💬</span></div><div class="admin-kpi-label">OPEN FEEDBACK</div><div class="admin-kpi-value">${openFeedback.length}</div><div class="admin-kpi-note">${fs.length} total submissions</div></div>
+        </section>
+
+        <section class="admin-panels">
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>Trainees by Department</h3><span>${trainees.length} trainees</span></div>
+            <div class="admin-bars">${deptHTML}</div>
+          </div>
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>Training Operations</h3><span>Platform records</span></div>
+            <div class="admin-ops-list">${operationsHTML}</div>
+          </div>
+        </section>
+
+        <section class="admin-panel">
+          <div class="admin-panel-head"><h3>Trainee Learning Performance</h3><span>Based on saved completion records</span></div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>TRAINEE</th><th>DEPARTMENT</th><th>BATCH</th><th>COMPLETED LESSONS</th></tr></thead>
+              <tbody>${topHTML||'<tr><td colspan="4"><div class="admin-empty">No learning activity recorded yet.</div></td></tr>'}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-panels">
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>Recently Added Users</h3><button class="admin-panel-link" onclick="go('users')">View all →</button></div>
+            <div class="admin-ops-list">${recentHTML}</div>
+          </div>
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>Workspace Shortcuts</h3><span>Quick access</span></div>
+            <div class="admin-shortcuts">
+              <button class="admin-shortcut" onclick="go('users')"><i>👥</i><strong>User Management</strong><small>Manage platform accounts</small></button>
+              <button class="admin-shortcut" onclick="go('batches')"><i>🗂️</i><strong>Batches</strong><small>Manage training groups</small></button>
+              <button class="admin-shortcut" onclick="go('exams')"><i>📝</i><strong>Exams</strong><small>Question bank and tests</small></button>
+              <button class="admin-shortcut" onclick="go('assignments')"><i>🎯</i><strong>Assignments</strong><small>Learning activities</small></button>
+              <button class="admin-shortcut" onclick="go('reports')"><i>📈</i><strong>Analytics & Reports</strong><small>Review performance</small></button>
+              <button class="admin-shortcut" onclick="go('certificates')"><i>🏅</i><strong>Certificates</strong><small>Learner achievements</small></button>
+              <button class="admin-shortcut" onclick="go('notifications')"><i>🔔</i><strong>Notifications</strong><small>Platform announcements</small></button>
+              <button class="admin-shortcut" onclick="go('feedback')"><i>💬</i><strong>Feedback</strong><small>Learner submissions</small></button>
+              <button class="admin-shortcut" onclick="go('governance')"><i>🛡️</i><strong>Governance</strong><small>Content audit trail</small></button>
+            </div>
+          </div>
+        </section>
+      </div>`;
+  }catch(error){
+    console.error('Admin dashboard error:',error);
+    host.innerHTML=`<div class="content">${plHeader('ADMIN WORKSPACE','Dashboard unavailable','The dashboard could not load the platform data.')}<section class="section-card" style="margin-top:14px"><div class="admin-empty">Check Firebase connection and database read permissions, then try again.</div><button class="module-btn primary" style="margin-top:12px" onclick="plRenderAdminHome()">Try Again</button></section></div>`;
+  }
 }
+
 const plOriginalRenderHome=renderHome;
 renderHome=async function(){if(plIsAdmin()){await plRenderAdminHome();return}await plOriginalRenderHome();if(plIsTrainee()&&$('mainArea')){const c=$('mainArea').querySelector('.content');if(c)c.insertAdjacentHTML('beforeend',`<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Your Learning Toolkit</h3><span>Keep moving forward</span></div><div class="quick-grid"><button class="quick" onclick="go('assignments')"><strong>🎯</strong>Assignments<small>Pending activities</small></button><button class="quick" onclick="go('exams')"><strong>📝</strong>My Exams<small>Knowledge checks</small></button><button class="quick" onclick="go('notifications')"><strong>🔔</strong>Updates<small>Latest guidance</small></button></div></section>`)}};
 // Extend navigation and route handling while preserving the original screens.
