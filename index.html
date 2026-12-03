@@ -150,6 +150,31 @@ button:disabled{cursor:not-allowed;opacity:.6}
 #extendedNav{max-height:calc(100vh - 245px);overflow-y:auto;overscroll-behavior:contain;padding:2px 0 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 #extendedNav::-webkit-scrollbar{width:4px}
 #extendedNav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
+/* Navigation contrast fix: keep workspace links readable in both themes */
+.module-nav{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease;cursor:pointer}
+html[data-theme="light"] .module-nav{
+  background:rgba(25,30,40,.055)!important;
+  color:#30343b!important;
+  border-color:rgba(25,30,40,.12)!important;
+  border-inline-start-color:rgba(228,0,43,.65)!important;
+}
+html[data-theme="light"] .module-nav:hover,
+html[data-theme="light"] .module-nav:focus-visible,
+html[data-theme="light"] .module-nav.active{
+  background:rgba(228,0,43,.12)!important;
+  color:#17191e!important;
+  border-color:rgba(228,0,43,.38)!important;
+  border-inline-start-color:#e4002b!important;
+  box-shadow:0 2px 10px rgba(20,22,28,.07)!important;
+}
+html:not([data-theme="light"]) .module-nav:hover,
+html:not([data-theme="light"]) .module-nav:focus-visible,
+html:not([data-theme="light"]) .module-nav.active{
+  background:rgba(228,0,43,.16)!important;
+  color:#fff!important;
+  border-color:rgba(228,0,43,.42)!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.16)!important;
+}
 @media(max-width:820px){#extendedNav{max-height:calc(100vh - 255px)}}
 @media(max-width:700px){.module-grid{grid-template-columns:1fr}.module-form{grid-template-columns:1fr}.module-form .wide{grid-column:auto}.module-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.module-row{align-items:flex-start;flex-direction:column}.module-actions{width:100%}.module-actions button{flex:1}}
 
@@ -252,17 +277,17 @@ html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong
 </style>
 </head>
 <body>
-<div id="loadingScreen" class="screen" style="display:grid;place-items:center"><div><div class="spinner"></div><div style="text-align:center;color:#777;font-size:11px">جاري تشغيل Advocate LMS…</div></div></div>
+<div id="loadingScreen" class="screen" style="display:grid;place-items:center"><div><div class="spinner"></div><div style="text-align:center;color:#777;font-size:11px">Starting Advocate LMS…</div></div></div>
 <section id="loginScreen" class="screen hidden">
   <div class="login-wrap">
     <div class="login-hero">
       <img class="coach-character" alt="e& Advocate Coach" src="assets/images/img-1.png" loading="eager">
       <div class="logo"><b>e&</b> Advocate</div>
-      <div class="hero-copy"><div class="eyebrow"><i class="dot"></i> LEARNING EXPERIENCE V2</div><h1>Learn.<br><span>Grow.</span><br>Lead.</h1><p>منصة التدريب الجديدة — نبني تجربة تعليمية أسرع، أوضح، وأقوى للمتدرب .</p></div>
+      <div class="hero-copy"><div class="eyebrow"><i class="dot"></i> LEARNING EXPERIENCE V2</div><h1>Learn.<br><span>Grow.</span><br>Lead.</h1><p>A new learning platform — a faster, clearer, and more effective learning experience.</p></div>
       <div class="hero-grid"><span class="mini-chip">Interactive Learning</span><span class="mini-chip">Progress Tracking</span><span class="mini-chip">Knowledge Tests</span></div>
     </div>
     <div class="login-card">
-      <h2>مرحبًا بك 👋</h2><div class="sub">اختار نوع الحساب ثم سجل الدخول</div>
+      <h2>Welcome 👋</h2><div class="sub">Select your account type, then sign in.</div>
       <div class="roles">
         <button class="role active" data-role="employee" onclick="selectRole('employee')"><div class="ico">🎓</div><strong>Trainee</strong></button>
         <button class="role" data-role="tracker" onclick="selectRole('tracker')"><div class="ico">🧑‍🏫</div><strong>Trainer</strong></button>
@@ -280,8 +305,8 @@ html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong
   <div class="department-wrap">
     <div class="department-head">
       <div class="department-kicker">e& ADVOCATE · YOUR LEARNING PATH</div>
-      <h2>اختار القسم التابع ليك 👋</h2>
-      <p>اختيارك هيحدد مسار التعلم والمحتوى المناسب ليك داخل الـ LMS.</p>
+      <h2>Select Your Department 👋</h2>
+      <p>Your selection determines the learning path and relevant content in the LMS.</p>
     </div>
     <div class="department-grid">
       <button type="button" class="department-card" data-department="corporate" onclick="selectDepartment('corporate')"><span class="department-check">✓</span><div class="department-icon">🏢</div><h3>Corporate</h3><p>Corporate customers, business solutions &amp; enterprise learning.</p></button>
@@ -297,8 +322,8 @@ html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong
   <div class="topic-wrap">
     <div class="topic-head">
       <div class="topic-kicker">e& ADVOCATE · LEARNING HUB</div>
-      <h2>اختار المجال اللي عايز تتعلمه 🎯</h2>
-      <p>اختار موضوع التعلم، وبعدها هتدخل مباشرة على المحتوى الخاص بيه.</p>
+      <h2>Choose a Learning Topic 🎯</h2>
+      <p>Choose a learning topic to access its content.</p>
     </div>
     <div class="topic-grid">
       <button type="button" class="topic-card" onclick="openLearningTopic('rateplan')"><div class="topic-icon">💳</div><h3>Rateplan</h3><p>Explore rate plans, offers and related learning content.</p></button>
@@ -311,8 +336,8 @@ html[data-theme="light"] .admin-person,html[data-theme="light"] .admin-op strong
 </section>
 <section id="appShell">
   <header class="topbar"><div class="top-left"><button class="icon-btn" onclick="toggleSide()">☰</button><div class="brand"><b>e&</b> Advocate</div></div><div class="top-right"><button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button><button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button></div></header>
-  <aside class="side" id="sidebar"><div class="side-title">Navigation</div><nav class="nav"><button id="navHome" class="active" onclick="go('home')">🏠 <span data-ar="Home" data-en="Home">Home</span></button><button id="navLearning" onclick="go('learning')">📚 <span data-ar="التعلم" data-en="Learning">التعلم</span></button><button id="navTracker" style="display:none" onclick="go('tracker')">📊 <span data-ar="متابعة المتدربين" data-en="Trainee Tracking">متابعة المتدربين</span></button><button id="navAchievements" onclick="go('achievements')">🏆 <span data-ar="إنجازاتي" data-en="Achievements">إنجازاتي</span></button><button id="navLeaderboard" onclick="go('leaderboard')">🥇 <span data-ar="Leaderboard" data-en="Leaderboard">Leaderboard</span></button><button id="contentNav" style="display:none" onclick="go('content')">🗂️ <span data-ar="Content Manager" data-en="Content Manager">Content Manager</span></button></nav><div id="extendedNav"></div><div class="profile"><div class="profile-row"><div class="avatar" id="avatar">A</div><div><div class="profile-name" id="profileName">—</div><div class="profile-role" id="profileRole">—</div></div></div><button class="nav" style="margin-top:10px;width:100%;text-align:right;border:0;background:transparent;color:#aaa;border-radius:10px;padding:10px;font-size:11px" onclick="logout()">↪ تسجيل الخروج</button></div></aside>
-  <main class="main" id="mainArea"><div class="loading"><div><div class="spinner"></div>جاري التحميل…</div></div></main>
+  <aside class="side" id="sidebar"><div class="side-title">Navigation</div><nav class="nav"><button id="navHome" class="active" onclick="go('home')">🏠 <span data-ar="Home" data-en="Home">Home</span></button><button id="navLearning" onclick="go('learning')">📚 <span data-ar="Learning" data-en="Learning">Learning</span></button><button id="navTracker" style="display:none" onclick="go('tracker')">📊 <span data-ar="Trainee Tracking" data-en="Trainee Tracking">Trainee Tracking</span></button><button id="navAchievements" onclick="go('achievements')">🏆 <span data-ar="My Achievements" data-en="Achievements">My Achievements</span></button><button id="navLeaderboard" onclick="go('leaderboard')">🥇 <span data-ar="Leaderboard" data-en="Leaderboard">Leaderboard</span></button><button id="contentNav" style="display:none" onclick="go('content')">🗂️ <span data-ar="Content Manager" data-en="Content Manager">Content Manager</span></button></nav><div id="extendedNav"></div><div class="profile"><div class="profile-row"><div class="avatar" id="avatar">A</div><div><div class="profile-name" id="profileName">—</div><div class="profile-role" id="profileRole">—</div></div></div><button class="nav" style="margin-top:10px;width:100%;text-align:right;border:0;background:transparent;color:#aaa;border-radius:10px;padding:10px;font-size:11px" onclick="logout()">↪ Sign Out</button></div></aside>
+  <main class="main" id="mainArea"><div class="loading"><div><div class="spinner"></div>Loading…</div></div></main>
 </section>
 <div id="errorBox"></div>
 <script>
@@ -368,7 +393,7 @@ async function renderTopicContent(topic){
       <button class="topic-back" onclick="renderLearningHub()">← Learning Hub</button>
     </div>
     <p style="color:var(--muted);font-size:11px;margin:8px 0 0">Choose a learning item to start. Content is loaded for your department and selected topic.</p>
-    ${items.length?`<div class="content-toolbar"><input id="contentSearch" class="search-field" type="search" placeholder="Search learning content…" oninput="filterLearningContent()"><span id="contentSearchCount" class="content-count">${items.length} items</span></div><div class="content-list">${list}</div>`:'<div class="content-empty">مفيش محتوى مضاف للمجال ده لسه.</div>'}
+    ${items.length?`<div class="content-toolbar"><input id="contentSearch" class="search-field" type="search" placeholder="Search learning content…" oninput="filterLearningContent()"><span id="contentSearchCount" class="content-count">${items.length} items</span></div><div class="content-list">${list}</div>`:'<div class="content-empty">No content has been added to this topic yet.</div>'}
   </section></div>`;
 }
 function filterLearningContent(){
@@ -408,8 +433,8 @@ async function openContentItem(id,topic){
   if(url && (type==='video'||/\.(mp4|webm|mov)(\?|$)/i.test(url))) media=`<div class="viewer-media"><video controls playsinline preload="metadata" src="${esc(url)}"></video></div>`;
   else if(url && (type==='image'||/\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/i.test(url))) media=`<div class="viewer-media" style="padding:18px;display:flex;align-items:center;justify-content:center;min-height:360px"><img src="${esc(url)}" alt="${esc(title)}" style="max-width:100%;max-height:70vh;object-fit:contain;border-radius:16px;display:block"></div>`;
   else if(url && (type==='pdf'||/\.pdf(\?|$)/i.test(url))) media=`<div class="viewer-media" style="min-height:520px"><iframe src="${esc(url)}" title="${esc(title)}"></iframe></div>`;
-  else if(url) media=`<div class="viewer-media"><div class="viewer-placeholder">🔗<br>المحتوى الخارجي جاهز<br><a href="${esc(url)}" target="_blank" rel="noopener" style="color:#ff6f86">Open Content →</a></div></div>`;
-  else media='<div class="viewer-media"><div class="viewer-placeholder">📚<br>المحتوى هيظهر هنا بمجرد إضافته من الـ Admin.</div></div>';
+  else if(url) media=`<div class="viewer-media"><div class="viewer-placeholder">🔗<br>External content is ready<br><a href="${esc(url)}" target="_blank" rel="noopener" style="color:#ff6f86">Open Content →</a></div></div>`;
+  else media='<div class="viewer-media"><div class="viewer-placeholder">📚<br>Content will appear here once it is added by the Admin.</div></div>';
   $('mainArea').innerHTML=`<div class="content"><section class="content-viewer"><div class="viewer-head"><div><div class="kicker">e& ADVOCATE · ${esc(String(dept).toUpperCase())} · ${esc(String(topic).toUpperCase())}</div><h2>${esc(title)}</h2><div class="viewer-meta">${esc(item.duration||item.type||'Learning item')}</div></div><button class="topic-back" onclick="renderLearningHub()">← Learning Hub</button></div><div class="viewer-body">${media}${body?`<div class="viewer-text">${esc(body)}</div>`:''}</div><div class="viewer-actions"><button onclick="renderTopicContent('${esc(topic)}')">← Back to Content</button><button class="complete" onclick="completeContentItem('${esc(String(id))}','${esc(topic)}')">${completed?'✓ Completed':'Mark as Complete ✓'}</button></div></section></div>`;
 }
 async function completeContentItem(id,topic){
@@ -442,7 +467,7 @@ function cmsSlug(v){
 async function renderContentManager(){
   if(!(S.role==='content'||S.role==='admin')){renderSimple('🔒','Access denied','Content Manager is available to Admin and Content roles only.');return;}
   const topics=[['rateplan','Rateplan'],['service','Service'],['process','Process'],['tnps','tNPS']];
-  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel" style="margin-bottom:14px"><div style="font-size:32px">🗂️</div><h2>Content Manager</h2><p>أضف وعدّل محتوى التدريب حسب القسم والمجال. المتدرب سيشاهده تلقائيًا من نفس المسار.</p></section><div class="cms-wrap"><section class="cms-card"><h3>${cmsEditId?'Edit Learning Item':'Add Learning Item'}</h3><div class="cms-sub">Department → Topic → Content. الملفات والفيديو والصور وPDF يتم رفعها من الـ LMS عبر Upload Relay إلى التخزين الخاص.</div><div class="cms-form"><div class="cms-field"><label>Department</label><select id="cmsDept"><option value="corporate">Corporate</option><option value="consumer">Consumer</option><option value="technical">Technical</option><option value="non-telecom">Non-Telecom</option></select></div><div class="cms-field"><label>Topic</label><select id="cmsTopic">${topics.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></div><div class="cms-field"><label>Title</label><input id="cmsTitle" placeholder="e.g. Rateplan Basics"></div><div class="cms-field"><label>Type</label><select id="cmsType" onchange="updateCmsFileAccept()"><option value="video">Video</option><option value="image">Image</option><option value="pdf">PDF</option><option value="link">External Link</option><option value="text">Text</option></select></div><div class="cms-field"><label>Upload File (Video / Image / PDF)</label><input id="cmsFile" type="file" accept="video/*,image/*,.pdf,application/pdf"><small style="color:var(--muted);display:block;margin-top:5px">الفيديو والصور والـ PDF يتم رفعها مباشرة إلى Backblaze B2 عبر رابط مؤقت وآمن؛ مفاتيح التخزين لا تظهر في المتصفح.</small></div><div class="cms-field"><label>External URL (optional)</label><input id="cmsUrl" placeholder="https://…"></div><div class="cms-field"><label>Duration</label><input id="cmsDuration" placeholder="e.g. 8 min"></div><div class="cms-field"><label>Description / Text</label><textarea id="cmsDescription" placeholder="Short description or learning text…"></textarea></div><div class="cms-actions"><button class="cms-save" onclick="saveContentItem()">${cmsEditId?'Update Content':'Add Content'}</button>${cmsEditId?'<button class="cms-cancel" onclick="cancelCmsEdit()">Cancel</button>':''}</div></div><div class="cms-note">🔐 الملفات تُرفع مباشرة إلى Backblaze B2 عبر رابط مؤقت؛ مفاتيح Backblaze لا تظهر في المتصفح أو للمتدربين.</div></section><section class="cms-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px"><div><h3>Learning Content</h3><div class="cms-sub" style="margin:0">Filter and manage published items.</div></div><button class="cms-cancel" style="padding:8px 10px" onclick="renderContentManager()">↻ Refresh</button></div><div class="cms-form" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><div class="cms-field"><label>Department</label><select id="cmsFilterDept" onchange="loadCmsItems()"><option value="all">All Departments</option><option value="corporate">Corporate</option><option value="consumer">Consumer</option><option value="technical">Technical</option><option value="non-telecom">Non-Telecom</option></select></div><div class="cms-field"><label>Topic</label><select id="cmsFilterTopic" onchange="loadCmsItems()"><option value="all">All Topics</option>${topics.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></div></div><div class="cms-toolbar"><input id="cmsSearch" class="search-field" type="search" placeholder="Search by title, type or department…" oninput="filterCmsItems()"></div><div id="cmsList" class="cms-list"><div class="cms-empty">Loading content…</div></div></section></div></div>`;
+  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel" style="margin-bottom:14px"><div style="font-size:32px">🗂️</div><h2>Content Manager</h2><p>Add and manage training content by department and topic. Trainees will automatically see it in the relevant learning path.</p></section><div class="cms-wrap"><section class="cms-card"><h3>${cmsEditId?'Edit Learning Item':'Add Learning Item'}</h3><div class="cms-sub">Department → Topic → Content. Files, videos, images, and PDFs are uploaded from the LMS through the Upload Relay to private storage.</div><div class="cms-form"><div class="cms-field"><label>Department</label><select id="cmsDept"><option value="corporate">Corporate</option><option value="consumer">Consumer</option><option value="technical">Technical</option><option value="non-telecom">Non-Telecom</option></select></div><div class="cms-field"><label>Topic</label><select id="cmsTopic">${topics.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></div><div class="cms-field"><label>Title</label><input id="cmsTitle" placeholder="e.g. Rateplan Basics"></div><div class="cms-field"><label>Type</label><select id="cmsType" onchange="updateCmsFileAccept()"><option value="video">Video</option><option value="image">Image</option><option value="pdf">PDF</option><option value="link">External Link</option><option value="text">Text</option></select></div><div class="cms-field"><label>Upload File (Video / Image / PDF)</label><input id="cmsFile" type="file" accept="video/*,image/*,.pdf,application/pdf"><small style="color:var(--muted);display:block;margin-top:5px">Videos, images, and PDFs are uploaded directly to Backblaze B2 using a secure temporary URL. Storage keys are never exposed in the browser.</small></div><div class="cms-field"><label>External URL (optional)</label><input id="cmsUrl" placeholder="https://…"></div><div class="cms-field"><label>Duration</label><input id="cmsDuration" placeholder="e.g. 8 min"></div><div class="cms-field"><label>Description / Text</label><textarea id="cmsDescription" placeholder="Short description or learning text…"></textarea></div><div class="cms-actions"><button class="cms-save" onclick="saveContentItem()">${cmsEditId?'Update Content':'Add Content'}</button>${cmsEditId?'<button class="cms-cancel" onclick="cancelCmsEdit()">Cancel</button>':''}</div></div><div class="cms-note">🔐 Files are uploaded directly to Backblaze B2 using a temporary URL. Backblaze keys are never exposed in the browser or to trainees.</div></section><section class="cms-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px"><div><h3>Learning Content</h3><div class="cms-sub" style="margin:0">Filter and manage published items.</div></div><button class="cms-cancel" style="padding:8px 10px" onclick="renderContentManager()">↻ Refresh</button></div><div class="cms-form" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><div class="cms-field"><label>Department</label><select id="cmsFilterDept" onchange="loadCmsItems()"><option value="all">All Departments</option><option value="corporate">Corporate</option><option value="consumer">Consumer</option><option value="technical">Technical</option><option value="non-telecom">Non-Telecom</option></select></div><div class="cms-field"><label>Topic</label><select id="cmsFilterTopic" onchange="loadCmsItems()"><option value="all">All Topics</option>${topics.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></div></div><div class="cms-toolbar"><input id="cmsSearch" class="search-field" type="search" placeholder="Search by title, type or department…" oninput="filterCmsItems()"></div><div id="cmsList" class="cms-list"><div class="cms-empty">Loading content…</div></div></section></div></div>`;
   await loadCmsItems();
 }
 async function loadCmsItems(){
@@ -461,7 +486,7 @@ async function loadCmsItems(){
     const vals=Array.isArray(raw)?raw.map((x,i)=>[String(x?.id??i),x]):Object.entries(raw||{});
     vals.forEach(([id,x])=>{if(x&&typeof x==='object')items.push({id:String(id),dept:req.dept,topic:req.topic,...x});});
   });
-  if(!items.length){list.innerHTML='<div class="cms-empty">No learning content yet.<br>ابدأ بإضافة أول محتوى من النموذج.</div>';return;}
+  if(!items.length){list.innerHTML='<div class="cms-empty">No learning content yet.<br>Add your first learning item using the form.</div>';return;}
   list.innerHTML=items.map(x=>`<article class="cms-item" data-search="${esc([x.title||x.name||'',x.dept||'',x.topic||'',x.type||''].join(' ').toLowerCase())}">
     <div class="cms-item-head"><div><h4>${esc(x.title||x.name||'Untitled')}</h4>
     <div class="cms-meta">${esc(x.dept)} · ${esc(topicNames[x.topic]||x.topic)} · ${esc(x.type||'text')}${x.duration?' · '+esc(x.duration):''}</div></div>
@@ -537,7 +562,7 @@ async function saveContentItem(){
     const matches=type==='video'?file.type.startsWith('video/'):type==='image'?file.type.startsWith('image/'):file.type==='application/pdf'||/\.pdf$/i.test(file.name);
     if(!matches){alert('The selected file does not match the selected content type.');return;}
     const MAX_FILE_SIZE=5*1024*1024*1024;
-    if(file.size>MAX_FILE_SIZE){alert('الحد الأقصى للملف 5 GB.');return;}
+    if(file.size>MAX_FILE_SIZE){alert('The maximum file size is 5 GB.');return;}
   }
   if(url){
     try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw new Error();}
@@ -617,9 +642,9 @@ async function loadSessionUser(authUser,enforceRole=false){
   const username=usernameFromAuthUser(authUser);
   if(!username)throw new Error('Could not determine the LMS username.');
   const userData=await fbGet('users/'+username);
-  if(!userData)throw new Error('المستخدم غير موجود في النظام.');
-  if(userData.disabled===true)throw new Error('هذا الحساب غير نشط. تواصل مع إدارة التدريب.');
-  if(enforceRole&&!roleAllowed(userData.role,S.selectedRole))throw new Error('نوع الحساب المختار لا يطابق صلاحيات هذا المستخدم.');
+  if(!userData)throw new Error('User account was not found.');
+  if(userData.disabled===true)throw new Error('This account is inactive. Please contact the Training Team.');
+  if(enforceRole&&!roleAllowed(userData.role,S.selectedRole))throw new Error('The selected account type does not match this user’s permissions.');
   S.username=username;
   S.role=userData.role;
   S.user=buildUserState(userData);
@@ -645,9 +670,9 @@ async function doLogin(){
   const password=$('password').value;
   const btn=$('loginBtn');
   $('loginErr').style.display='none';
-  if(!username||!password){showErr('اكتب اسم المستخدم وكلمة المرور.');return;}
+  if(!username||!password){showErr('Enter your username and password.');return;}
   btn.disabled=true;
-  btn.textContent='جاري الدخول…';
+  btn.textContent='Signing in…';
   try{
     await auth.signOut().catch(()=>{});
     const credential=await auth.signInWithEmailAndPassword(username+'@lms.internal',password);
@@ -656,14 +681,14 @@ async function doLogin(){
   }catch(e){
     console.error('Login error',e);
     await auth.signOut().catch(()=>{});
-    showErr(e.message||'تعذر تسجيل الدخول.');
+    showErr(e.message||'Unable to sign in.');
     btn.disabled=false;
-    btn.textContent='دخول 🚀';
+    btn.textContent='Sign In 🚀';
   }
 }
 function renderShell(){
   $('profileName').textContent=S.user?.name||S.username||'User';
-  $('profileRole').textContent={employee:'متدرب',tracker:'مدرب',content:'إدارة',admin:'إدارة'}[S.role]||S.role||'';
+  $('profileRole').textContent={employee:'Trainee',tracker:'Trainer',content:'Admin',admin:'Admin'}[S.role]||S.role||'';
   $('avatar').textContent=(S.user?.name||S.username||'A').charAt(0).toUpperCase();
   if($('navLeaderboard'))$('navLeaderboard').style.display='';
   if($('navLearning'))$('navLearning').style.display=S.role==='employee'?'':'none';
@@ -695,8 +720,8 @@ async function renderLearningHub(){
   $('mainArea').innerHTML=`<div class="content">
     <section class="hero-panel" style="margin-bottom:14px">
       <div class="kicker">e& ADVOCATE · LEARNING HUB</div>
-      <h2>اختار المجال اللي عايز تتعلمه 🎯</h2>
-      <p>القسم بتاعك: <strong>${esc(String(dept).replace('-',' '))}</strong>. تقدر تختار أي فرع من الأربعة في أي وقت.</p>
+      <h2>Choose a Learning Topic 🎯</h2>
+      <p>Your department: <strong>${esc(String(dept).replace('-',' '))}</strong>. You can choose any of the four topics at any time.</p>
       <div style="margin-top:10px;font-size:10px;color:var(--muted)">Last visited topic: <strong style="color:var(--text)">${esc(currentLabel)}</strong></div>
       ${S.role==='employee'?'<button class="topic-back" style="margin-top:12px" onclick="showDepartmentScreen()">↔ Change Department</button>':''}
     </section>
@@ -757,15 +782,15 @@ async function renderHome(){
   const xp=Number(u.xp)||0;
   const level=Math.max(1,Number(u.level)||1);
   if(!u.department){
-    $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE</div><h2>أهلاً ${esc(u.name||S.username||'بيك')} 👋</h2><p>ابدأ من إدارة المحتوى أو اختار مسار التعلم بعد تحديد القسم.</p><button class="continue-btn" onclick="go('content')">Open Content Manager →</button></section></div>`;
+    $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE</div><h2>Welcome ${esc(u.name||S.username||'there')} 👋</h2><p>Open Content Manager or choose a learning path after selecting your department.</p><button class="continue-btn" onclick="go('content')">Open Content Manager →</button></section></div>`;
     return;
   }
-  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>جاري حساب تقدمك الفعلي…</div></div>';
+  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>Calculating your actual progress…</div></div>';
   let overview;
   try{overview=await loadLearningOverview(u.department);}
   catch(error){
     console.error('Learning overview error',error);
-    renderSimple('⚠️','تعذر تحميل التقدم','راجع اتصال Firebase وصلاحيات قراءة المحتوى والتقدم.');
+    renderSimple('⚠️','Unable to load progress','Check your Firebase connection and read permissions for content and progress.');
     return;
   }
   const xpPct=Math.min(100,Math.round((xp%200)/2));
@@ -779,10 +804,10 @@ async function renderHome(){
     </button>`;
   }).join('');
   const recent=overview.done.slice(0,5);
-  const recentHtml=recent.length?recent.map(item=>`<div class="content-item done"><div><h4>${esc(item.title)}</h4><p>${esc(item.topic.toUpperCase())}${item.completedAt?' · '+esc(new Date(item.completedAt).toLocaleDateString()):''}</p></div><span class="status-pill complete">Completed ✓</span></div>`).join(''):'<div class="empty-note">لسه مفيش دروس مكتملة. أول إنجاز في انتظارك!</div>';
-  const resumeHtml=resume?`<section class="resume-card"><div><span class="course-tag">CONTINUE LEARNING</span><h3>${esc(resume.title)}</h3><p>${esc(resume.topic.toUpperCase())}${resume.duration?' · '+esc(resume.duration):''}</p></div><button class="continue-btn" onclick="openContentItem('${esc(resume.id)}','${esc(resume.topic)}')">Resume Lesson →</button></section>`:`<section class="resume-card"><div><span class="course-tag">LEARNING JOURNEY</span><h3>${overview.total?'All available lessons completed 🎉':'ابدأ رحلتك التعليمية'}</h3><p>${overview.total?'أحسنت! مفيش دروس متبقية في المسار الحالي.':'لسه مفيش محتوى منشور للقسم والمجالات المختارة.'}</p></div><button class="continue-btn" onclick="go('learning')">Explore Learning →</button></section>`;
+  const recentHtml=recent.length?recent.map(item=>`<div class="content-item done"><div><h4>${esc(item.title)}</h4><p>${esc(item.topic.toUpperCase())}${item.completedAt?' · '+esc(new Date(item.completedAt).toLocaleDateString()):''}</p></div><span class="status-pill complete">Completed ✓</span></div>`).join(''):'<div class="empty-note">No completed lessons yet. Your first achievement is waiting!</div>';
+  const resumeHtml=resume?`<section class="resume-card"><div><span class="course-tag">CONTINUE LEARNING</span><h3>${esc(resume.title)}</h3><p>${esc(resume.topic.toUpperCase())}${resume.duration?' · '+esc(resume.duration):''}</p></div><button class="continue-btn" onclick="openContentItem('${esc(resume.id)}','${esc(resume.topic)}')">Resume Lesson →</button></section>`:`<section class="resume-card"><div><span class="course-tag">LEARNING JOURNEY</span><h3>${overview.total?'All available lessons completed 🎉':'Start Your Learning Journey'}</h3><p>${overview.total?'Great work! There are no remaining lessons in your current learning path.':'No content has been published for the selected department and topics yet.'}</p></div><button class="continue-btn" onclick="go('learning')">Explore Learning →</button></section>`;
   $('mainArea').innerHTML=`<div class="content">
-    <div class="home-head"><img class="home-head-character" alt="Advocate Trainee" src="assets/images/img-2.png" loading="eager"><div class="home-greeting"><div class="kicker">e& ADVOCATE · LEARNING HUB</div><h2>أهلاً ${esc(u.name||S.username||'بيك')} 👋</h2><p>تابع تقدمك الحقيقي وكمل من آخر درس وقفت عنده.</p></div></div>
+    <div class="home-head"><img class="home-head-character" alt="Advocate Trainee" src="assets/images/img-2.png" loading="eager"><div class="home-greeting"><div class="kicker">e& ADVOCATE · LEARNING HUB</div><h2>Welcome ${esc(u.name||S.username||'there')} 👋</h2><p>Track your progress and continue where you left off.</p></div></div>
     <section class="section-card"><div class="section-title"><h3>Your Learning Progress</h3><span>${overview.percent}% complete</span></div><div class="progress-line"><i style="width:${overview.percent}%"></i></div><div class="xp-row" style="margin-top:10px"><span>LEVEL ${level} · ${xp} XP</span><span>${overview.completed} of ${overview.total} lessons completed</span></div><div class="xp-track"><div class="xp-fill" style="width:${xpPct}%"></div></div></section>
     <div class="overview-grid"><div class="overview-stat"><div class="stat-number">${overview.total}</div><div class="stat-caption">Total Lessons</div></div><div class="overview-stat"><div class="stat-number">${overview.completed}</div><div class="stat-caption">Completed</div></div><div class="overview-stat"><div class="stat-number">${overview.pending.length}</div><div class="stat-caption">Remaining</div></div><div class="overview-stat"><div class="stat-number">${overview.percent}%</div><div class="stat-caption">Overall Progress</div></div></div>
     ${resumeHtml}
@@ -826,17 +851,17 @@ async function getPublishedCountsByDepartment(){
 async function renderTrackerDashboard(){
   if(S.role!=='tracker'){renderSimple('🔒','Access denied','Trainee Tracking is available to Trainer accounts only.');return;}
   S.screen='tracker';
-  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>جاري تحميل بيانات المتدربين…</div></div>';
+  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>Loading trainee data…</div></div>';
   let users;
   try{users=await plLoadUsers();}
   catch(error){
     console.error('Tracker users read error',error);
-    renderSimple('🔒','Access restricted','تعذر تحميل المتدربين المسجلين من حسابك. راجع صلاحيات Firebase Rules.');
+    renderSimple('🔒','Access restricted','Unable to load trainees created by your account. Check the Firebase Rules permissions.');
     return;
   }
   if(!users||!users.length){
     TRACKER_ROWS=[];
-    renderSimple('📊','Trainee Tracking','مفيش متدربين قمت بإنشاء حساباتهم حتى الآن.');
+    renderSimple('📊','Trainee Tracking','You have not created any trainee accounts yet.');
     return;
   }
   const counts=await getPublishedCountsByDepartment();
@@ -857,7 +882,7 @@ async function renderTrackerDashboard(){
   const totalCompleted=TRACKER_ROWS.reduce((sum,row)=>sum+row.completed,0);
   const average=TRACKER_ROWS.length?Math.round(TRACKER_ROWS.reduce((sum,row)=>sum+row.percent,0)/TRACKER_ROWS.length):0;
   const rows=TRACKER_ROWS.map((row,index)=>`<tr><td>${index+1}</td><td><strong>${esc(row.name)}</strong><div class="cms-meta">${esc(row.username)}</div></td><td>${esc(row.department)}</td><td>${esc(row.batchNumber)}</td><td>${row.completed} / ${row.total}</td><td><div class="table-progress"><i style="width:${row.percent}%"></i></div><span class="cms-meta">${row.percent}%</span></td><td>${row.xp} XP</td><td>Level ${row.level}</td></tr>`).join('');
-  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · TRAINER WORKSPACE</div><h2>Trainee Tracking</h2><p>تابع تقدم المتدربين بناءً على الدروس المنشورة والمكتملة فعليًا.</p><div class="table-actions" style="margin-top:14px"><button class="subtle-btn" onclick="exportTraineeProgress()">⬇ Export CSV</button><button class="subtle-btn" onclick="renderTrackerDashboard()">↻ Refresh</button></div></section><div class="overview-grid"><div class="overview-stat"><div class="stat-number">${TRACKER_ROWS.length}</div><div class="stat-caption">Total Trainees</div></div><div class="overview-stat"><div class="stat-number">${average}%</div><div class="stat-caption">Average Completion</div></div><div class="overview-stat"><div class="stat-number">${totalCompleted}</div><div class="stat-caption">Lessons Completed</div></div><div class="overview-stat"><div class="stat-number">${totalAssigned}</div><div class="stat-caption">Assigned Lesson Slots</div></div></div><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainee Progress</h3><span>${TRACKER_ROWS.length} accounts</span></div><div class="content-toolbar"><input id="traineeSearch" class="search-field" type="search" placeholder="Search by name, username or department…" oninput="filterTrainees()"><span class="content-count">Sorted by completion</span></div><div class="data-table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>#</th><th>Trainee</th><th>Department</th><th>Batch No.</th><th>Completed</th><th>Progress</th><th>XP</th><th>Level</th></tr></thead><tbody id="traineeRows">${rows||'<tr><td colspan="8">No trainees found.</td></tr>'}</tbody></table></div></section></div>`;
+  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · TRAINER WORKSPACE</div><h2>Trainee Tracking</h2><p>Track trainee progress based on lessons that have actually been published and completed.</p><div class="table-actions" style="margin-top:14px"><button class="subtle-btn" onclick="exportTraineeProgress()">⬇ Export CSV</button><button class="subtle-btn" onclick="renderTrackerDashboard()">↻ Refresh</button></div></section><div class="overview-grid"><div class="overview-stat"><div class="stat-number">${TRACKER_ROWS.length}</div><div class="stat-caption">Total Trainees</div></div><div class="overview-stat"><div class="stat-number">${average}%</div><div class="stat-caption">Average Completion</div></div><div class="overview-stat"><div class="stat-number">${totalCompleted}</div><div class="stat-caption">Lessons Completed</div></div><div class="overview-stat"><div class="stat-number">${totalAssigned}</div><div class="stat-caption">Assigned Lesson Slots</div></div></div><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainee Progress</h3><span>${TRACKER_ROWS.length} accounts</span></div><div class="content-toolbar"><input id="traineeSearch" class="search-field" type="search" placeholder="Search by name, username or department…" oninput="filterTrainees()"><span class="content-count">Sorted by completion</span></div><div class="data-table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>#</th><th>Trainee</th><th>Department</th><th>Batch No.</th><th>Completed</th><th>Progress</th><th>XP</th><th>Level</th></tr></thead><tbody id="traineeRows">${rows||'<tr><td colspan="8">No trainees found.</td></tr>'}</tbody></table></div></section></div>`;
 }
 
 function filterTrainees(){
@@ -881,24 +906,24 @@ function exportTraineeProgress(){
 async function renderLeaderboard(){
   if(!['employee','tracker','content','admin'].includes(S.role)){renderSimple('🔒','Access denied','You do not have access to the leaderboard.');return;}
   S.screen='leaderboard';
-  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>جاري تحميل لوحة الشرف…</div></div>';
+  $('mainArea').innerHTML='<div class="loading"><div><div class="spinner"></div>Loading leaderboard…</div></div>';
   let users;
   try{users=await fbGet('users');}
   catch(error){
     console.error('Leaderboard read error',error);
-    renderSimple('🔒','Leaderboard unavailable','Firebase Rules لا تسمح بقراءة بيانات الترتيب للحساب الحالي.');
+    renderSimple('🔒','Leaderboard unavailable','Firebase Rules do not allow the current account to read leaderboard data.');
     return;
   }
   const ranking=Object.entries(users||{}).filter(([,user])=>user&&user.role==='employee').map(([username,user])=>({username,name:String(user.name||username),department:String(user.department||'—'),xp:Number(user.xp)||0,level:Math.max(1,Number(user.level)||1)})).sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name)).slice(0,50);
   const rows=ranking.map((row,index)=>`<tr class="${row.username===S.username?'current-user':''}"><td>${index===0?'🥇':index===1?'🥈':index===2?'🥉':index+1}</td><td><strong>${esc(row.name)}</strong>${row.username===S.username?'<div class="cms-meta">You</div>':''}</td><td>${esc(row.department)}</td><td><strong>${row.xp.toLocaleString()} XP</strong></td><td>Level ${row.level}</td></tr>`).join('');
-  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · COMMUNITY</div><h2>🏆 Leaderboard</h2><p>الترتيب مبني على نقاط XP المسجلة لكل متدرب.</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Top Trainees</h3><span>Top ${ranking.length}</span></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Rank</th><th>Trainee</th><th>Department</th><th>XP</th><th>Level</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No leaderboard data available.</td></tr>'}</tbody></table></div></section></div>`;
+  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div class="kicker">e& ADVOCATE · COMMUNITY</div><h2>🏆 Leaderboard</h2><p>Rankings are based on each trainee’s recorded XP points.</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Top Trainees</h3><span>Top ${ranking.length}</span></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Rank</th><th>Trainee</th><th>Department</th><th>XP</th><th>Level</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No leaderboard data available.</td></tr>'}</tbody></table></div></section></div>`;
 }
 
 
 function renderAchievements(){
   if(S.role!=='employee'){renderSimple('🔒','Access denied','Achievements are available to Trainee accounts only.');return;}
   const u=S.user||{};const current=u.learningTopic;const names={rateplan:'Rateplan',service:'Service',process:'Process',tnps:'tNPS'};
-  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div style="font-size:38px">🏆</div><h2>إنجازاتي</h2><p>تابع إنجازاتك، ولما تحب تكمل التعلم تقدر ترجع لأي فرع من الفروع الأربعة في أي وقت.</p>${current?`<div style="margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03)"><div class="course-tag">CONTINUE LEARNING</div><h3 style="margin:7px 0">${esc(names[current])}</h3><button class="continue-btn" onclick="openLearningTopic('${esc(current)}')">Continue Learning →</button></div>`:''}<button class="continue-btn" style="margin-top:8px" onclick="go('learning')">📚 Explore All Topics →</button></section></div>`;
+  $('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div style="font-size:38px">🏆</div><h2>My Achievements</h2><p>Track your achievements and return to any of the four learning topics whenever you want to continue.</p>${current?`<div style="margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03)"><div class="course-tag">CONTINUE LEARNING</div><h3 style="margin:7px 0">${esc(names[current])}</h3><button class="continue-btn" onclick="openLearningTopic('${esc(current)}')">Continue Learning →</button></div>`:''}<button class="continue-btn" style="margin-top:8px" onclick="go('learning')">📚 Explore All Topics →</button></section></div>`;
 }
 
 function renderSimple(icon,title,text){$('mainArea').innerHTML=`<div class="content"><section class="hero-panel"><div style="font-size:38px">${icon}</div><h2>${title}</h2><p>${text}</p></section></div>`}
@@ -932,7 +957,7 @@ function logout(){
     $('password').value='';
     $('loginErr').style.display='none';
     $('loginBtn').disabled=false;
-    $('loginBtn').textContent='دخول 🚀';
+    $('loginBtn').textContent='Sign In 🚀';
   });
 }
 let authResolved=false;
@@ -957,7 +982,7 @@ auth.onAuthStateChanged(async user=>{
     $('departmentScreen').style.display='none';
     $('topicScreen').style.display='none';
     $('loginScreen').classList.remove('hidden');
-    showErr(e.message||'تعذر استعادة الجلسة.');
+    showErr(e.message||'Unable to restore the session.');
   }finally{
     authResolved=true;
   }
@@ -1160,7 +1185,7 @@ async function plRenderNotifications(){S.screen='notifications';const all=plObj(
 async function plSendNotification(){if(!plIsAdmin())return;const title=$('plNTitle').value.trim(),message=$('plNMessage').value.trim();if(!title||!message)return plToast('Add a title and message.');const id=plId(),role=$('plNRole').value,dept=$('plNDept').value,user=$('plNUser').value.trim();const data={title,message,targetRole:role==='all'?'':role,targetDepartment:dept==='all'?'':dept,department:dept==='all'?'':dept,targetUser:user,createdBy:S.username,createdAt:plNow()};try{await plWrite('notifications/'+id,data);plToast('Notification sent.');plRenderNotifications()}catch(e){plToast('Could not send notification.')}}
 function plParseQuestions(raw){return raw.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(x=>x.trim());if(p.length<6)throw new Error('Each question needs: Question | A | B | C | D | correct letter');const answer=p[5].toUpperCase();if(!['A','B','C','D'].includes(answer))throw new Error('Correct answer must be A, B, C or D.');return {q:p[0],options:p.slice(1,5),answer}})}
 async function plRenderExams(){S.screen='exams';const exams=plObj(await plRead('exams'));if(plCanManage()){const batches=plObj(await plRead('batches'));const rows=exams.filter(e=>plIsAdmin()||!e.batchId||plCanSeeBatch(batches.find(b=>b.id===e.batchId)||{})).map(e=>`<div class="module-row"><div><h4>${plSafe(e.title)}</h4><p>${e.questions?.length||0} questions · ${plSafe(e.batchName||'All trainees')} · ${e.published?'Published':'Draft'}</p></div><div class="module-actions"><button class="module-btn" onclick="plExamResults('${e.id}')">Results</button>${plIsAdmin()?`<button class="module-btn" onclick="plToggleExam('${e.id}',${!e.published})">${e.published?'Unpublish':'Publish'}</button><button class="module-btn danger" onclick="plDeleteRecord('exams','${e.id}')">Delete</button>`:''}</div></div>`).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('ASSESSMENT','Practice Exam Builder','Create knowledge checks, publish to batches, and review results. For high-stakes exams, move answer validation to a trusted server endpoint before launch.')}${plCanManage()?`<section class="section-card" style="margin-top:14px"><h3>Create Exam</h3><div class="module-form">${plField('Exam title','plExamTitle','Knowledge Check')}${plSelect('Batch','plExamBatch',[['','All trainees'],...batches.map(b=>[b.id,b.name])])}${plField('Pass mark (%)','plExamPass','70','number')}${plSelect('Department','plExamDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}${plArea('Questions (one per line)','plExamQuestions','Question | Option A | Option B | Option C | Option D | Correct letter\nWhat is FCR? | First call resolution | First call report | First customer reply | None | A',true)}<div class="wide"><span class="module-muted">Use | between fields. The final value must be A, B, C or D.</span><br><button class="module-btn primary" onclick="plCreateExam()">＋ Save Exam as Draft</button></div></div></section>`:''}<section class="section-card" style="margin-top:14px"><h3>${plIsAdmin()?'Exam Library':'My Exams'}</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No exams available yet.')}</section></div>`;return}
- const batches=plObj(await plRead('batches'));const available=exams.filter(e=>{if(!e.published)return false;const batch=e.batchId?batches.find(b=>b.id===e.batchId):null;if(e.batchId)return !!(e.trainees?.includes(S.username)||batch?.trainees?.includes(S.username));if(Array.isArray(e.trainees)&&e.trainees.length)return e.trainees.includes(S.username);return e.department===S.user?.department;});const attempts=await plRead('attempts/'+S.username)||{};const rows=available.map(e=>{const last=attempts[e.id];return `<div class="module-row"><div><h4>${plSafe(e.title)}</h4><p>${e.questions?.length||0} questions · Pass mark ${e.passMark||70}% · ${last?'Last score: '+last.score+'%':'Not attempted'}</p></div><button class="module-btn primary" onclick="plTakeExam('${e.id}')">${last?'Retake':'Start Exam'}</button></div>`}).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('KNOWLEDGE CHECK','My Exams','Take assigned assessments and review your results instantly.')}<section class="section-card" style="margin-top:14px">${rows?`<div class="module-list">${rows}</div>`:plEmpty('No published exams assigned to you yet.')}</section></div>`}
+ const batches=plObj(await plRead('batches'));const trainerAssigned=await plRead('examAssignments/'+S.username)||{};const available=exams.filter(e=>{if(!e.published)return false;if(trainerAssigned[e.id])return true;const batch=e.batchId?batches.find(b=>b.id===e.batchId):null;if(e.batchId)return !!(e.trainees?.includes(S.username)||batch?.trainees?.includes(S.username));if(Array.isArray(e.trainees)&&e.trainees.length)return e.trainees.includes(S.username);return e.department===S.user?.department;});const attempts=await plRead('attempts/'+S.username)||{};const rows=available.map(e=>{const last=attempts[e.id];return `<div class="module-row"><div><h4>${plSafe(e.title)}</h4><p>${e.questions?.length||0} questions · Pass mark ${e.passMark||70}% · ${last?'Last score: '+last.score+'%':'Not attempted'}</p></div><button class="module-btn primary" onclick="plTakeExam('${e.id}')">${last?'Retake':'Start Exam'}</button></div>`}).join('');$('mainArea').innerHTML=`<div class="content">${plHeader('KNOWLEDGE CHECK','My Exams','Take assigned assessments and review your results instantly.')}<section class="section-card" style="margin-top:14px">${rows?`<div class="module-list">${rows}</div>`:plEmpty('No published exams assigned to you yet.')}</section></div>`}
 async function plCreateExam(){if(!plIsAdmin())return;try{const title=$('plExamTitle').value.trim();if(!title)throw new Error('Add an exam title.');const questions=plParseQuestions($('plExamQuestions').value);if(!questions.length)throw new Error('Add at least one question.');const batchId=$('plExamBatch').value,batch=batchId?await plRead('batches/'+batchId):null,id=plId();const data={title,questions,batchId,batchName:batch?.name||'All trainees',department:$('plExamDept').value,passMark:Math.min(100,Math.max(0,Number($('plExamPass').value)||70)),published:false,trainees:batch?.trainees||[],createdBy:S.username,createdAt:plNow()};await plWrite('exams/'+id,data);plToast('Exam saved as draft.');plRenderExams()}catch(e){plToast(e.message||'Could not save exam.')}}
 async function plToggleExam(id,published){if(!plIsAdmin())return;try{await plUpdate('exams/'+id,{published,updatedAt:plNow()});plRenderExams()}catch(e){plToast('Could not update exam.')}}
 async function plTakeExam(id){const exam=await plRead('exams/'+id);if(!exam||!exam.published)return;const questions=exam.questions||[];$('mainArea').innerHTML=`<div class="content">${plHeader('ASSESSMENT',plSafe(exam.title),`${questions.length} questions · Pass mark ${exam.passMark||70}%`,`<button class="module-btn" onclick="plRenderExams()">← Back to exams</button>`)}<section class="section-card" style="margin-top:14px">${questions.map((q,i)=>`<div class="module-question"><strong>${i+1}. ${plSafe(q.q)}</strong>${q.options.map((o,j)=>`<label><input type="radio" name="plq${i}" value="${'ABCD'[j]}"> ${'ABCD'[j]}. ${plSafe(o)}</label>`).join('')}</div>`).join('')}<button class="module-btn primary" onclick="plSubmitExam('${id}')">Submit Answers</button></section></div>`}
@@ -1368,13 +1393,137 @@ async function plRenderAdminHome(){
   }
 }
 
+
+/* ===== Trainer operations: trainee removal, targeted notifications, learning assignments ===== */
+function plTrainerOwnsTrainee(user){return !!(plIsTrainer()&&user&&user.role==='employee'&&user.createdByTrainer===S.username)}
+async function plTrainerDeleteTrainee(username){
+ if(!plIsTrainer())return;
+ const u=await fbGet('users/'+username);
+ if(!plTrainerOwnsTrainee(u))return plToast('You can remove only trainees created by your Trainer account.');
+ if(!confirm('Remove this trainee from your LMS workspace and your batch rosters? The Firebase Authentication login will remain, and this action does not erase historical learning records.'))return;
+ try{
+  const raw=await fbGet(PLATFORM_ROOT+'/batches')||{};const updates={};
+  for(const [id,b] of Object.entries(raw)){
+   if((b.trainerUsername===S.username||b.trainer===S.username)&&(b.trainees||[]).includes(username)){
+    updates[PLATFORM_ROOT+'/batches/'+id+'/trainees']=(b.trainees||[]).filter(x=>x!==username);
+   }
+  }
+  updates['users/'+username+'/disabled']=true;
+  updates['users/'+username+'/removedByTrainer']=S.username;
+  updates['users/'+username+'/removedAt']=plNow();
+  updates['users/'+username+'/batchId']=null;
+  updates['users/'+username+'/batchName']=null;
+  updates['users/'+username+'/batchNumber']=null;
+  await db.ref().update(updates);
+  await plAudit('Trainee removed by trainer',`users/${username}`);
+  plToast('Trainee removed from your active roster.');await plRenderUsers();
+ }catch(e){console.error(e);plToast('Could not remove trainee. Check Firebase Rules.')}
+}
+async function plTrainerSendNotification(){
+ if(!plIsTrainer())return;
+ const title=$('plTNTitle')?.value.trim(),message=$('plTNMessage')?.value.trim(),target=$('plTNTarget')?.value||'';
+ if(!title||!message)return plToast('Add a notification title and message.');
+ const users=await plLoadUsers();let recipients=[];
+ if(target==='all')recipients=users.filter(u=>u.role==='employee'&&!u.disabled&&u.createdByTrainer===S.username);
+ else if(target.startsWith('batch:')){const id=target.slice(6),b=await plRead('batches/'+id);if(!b||!plCanSeeBatch(b))return plToast('Batch not found in your workspace.');recipients=(b.trainees||[]).map(x=>users.find(u=>u.username===x)).filter(u=>u&&!u.disabled&&u.createdByTrainer===S.username)}
+ else {const u=users.find(x=>x.username===target);if(u&&plTrainerOwnsTrainee(u)&&!u.disabled)recipients=[u]}
+ if(!recipients.length)return plToast('No active trainees found for this audience.');
+ try{const updates={};for(const u of recipients){const id=plId();updates[PLATFORM_ROOT+'/notifications/'+id]={title,message,targetUser:u.username,targetRole:'employee',createdBy:S.username,createdByTrainer:S.username,createdAt:plNow(),audienceType:target==='all'?'trainer-trainees':target.startsWith('batch:')?'batch':'individual',batchId:target.startsWith('batch:')?target.slice(6):null}}await db.ref().update(updates);plToast(`Notification sent to ${recipients.length} trainee(s).`);await plRenderNotifications()}catch(e){console.error(e);plToast('Could not send notification. Check Firebase Rules.')}
+}
+async function plTrainerCreateAssignment(){
+ if(!plIsTrainer())return;
+ const title=$('plTAsTitle')?.value.trim(),contentTitle=$('plTAsContent')?.value.trim(),description=$('plTAsDesc')?.value.trim(),dueDate=$('plTAsDue')?.value||'',target=$('plTAsTarget')?.value||'';
+ if(!title||!contentTitle||!target)return plToast('Add an assignment title, learning content, and audience.');
+ const users=await plLoadUsers();let recipients=[],batch=null,batchId='';
+ if(target.startsWith('batch:')){batchId=target.slice(6);batch=await plRead('batches/'+batchId);if(!batch||!plCanSeeBatch(batch))return plToast('Batch not found in your workspace.');recipients=(batch.trainees||[]).map(x=>users.find(u=>u.username===x)).filter(u=>u&&!u.disabled&&u.createdByTrainer===S.username)}
+ else {const u=users.find(x=>x.username===target);if(plTrainerOwnsTrainee(u)&&!u.disabled)recipients=[u]}
+ if(!recipients.length)return plToast('No active trainees found for this assignment.');
+ try{const id=plId();const data={title,contentTitle,description,dueDate,status:'assigned',batchId:batchId||null,batchName:batch?.name||'',batchNumber:batch?.batchNumber||'',department:batch?.department||recipients[0]?.department||'',trainees:recipients.map(u=>u.username),createdBy:S.username,createdByTrainer:S.username,createdAt:plNow(),assignedByRole:'tracker'};await plWrite('assignments/'+id,data);plToast(`Learning content assigned to ${recipients.length} trainee(s).`);await plRenderAssignments()}catch(e){console.error(e);plToast('Could not assign learning content. Check Firebase Rules.')}
+}
+// Trainer-only user workspace with a safe, reversible removal action.
+const plBaseRenderUsers=plRenderUsers;
+plRenderUsers=async function(){
+ if(!plIsTrainer())return plBaseRenderUsers();
+ if(!plCanManage())return;
+ S.screen='users';const users=(await plLoadUsers()).filter(u=>plTrainerOwnsTrainee(u));
+ const rows=users.map(u=>`<div class="module-row"><div><h4>${plSafe(u.name||u.username)} ${u.disabled?'· Removed / Inactive':''}</h4><p>${plSafe(u.username)} · ${plSafe(u.department||'No department')} · Batch: ${plSafe(u.batchNumber||'Not assigned')} · ${plSafe(u.batchName||'Unassigned')}</p></div><div class="module-actions">${!u.disabled?`<button class="module-btn danger" onclick="plTrainerDeleteTrainee('${plSafe(u.username)}')">Remove trainee</button>`:''}</div></div>`).join('');
+ const roleField='<input id="plUserRole" type="hidden" value="employee">';
+ $('mainArea').innerHTML=`<div class="content">${plHeader('PEOPLE & ACCESS','My Trainees','Create and manage only the trainees created by your Trainer account.')}<section class="section-card" style="margin-top:14px"><h3>Create Trainee account</h3><div class="module-form">${plField('Full name','plUserName','Full name')}${plField('Username','plUserUsername','e.g. ahmed.khaled')}${plField('Initial password','plUserPassword','At least 6 characters','password')}${roleField}${plSelect('Department','plUserDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}<div class="wide"><button class="module-btn primary" onclick="plCreateUser()">＋ Create Trainee</button></div></div><p class="module-muted" style="margin-top:10px">Trainer accounts can create Trainees only. Removed trainees are deactivated in the LMS roster; their Authentication account and historical records are retained.</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>My Trainees</h3><span>${users.filter(u=>!u.disabled).length} active · ${users.length} total</span></div>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No trainees created by you yet.')}</section></div>`;
+};
+// Trainer assignments are limited to the trainer's own batches and trainees.
+const plBaseRenderAssignments=plRenderAssignments;
+plRenderAssignments=async function(){
+ if(!plIsTrainer())return plBaseRenderAssignments();
+ S.screen='assignments';const all=plObj(await plRead('assignments')),batches=plObj(await plRead('batches')).filter(plCanSeeBatch),users=(await plLoadUsers()).filter(u=>u.role==='employee'&&!u.disabled&&u.createdByTrainer===S.username);
+ const targets=[...batches.map(b=>[`batch:${b.id}`,`Batch ${b.batchNumber||b.name}`]),...users.map(u=>[u.username,`${u.name||u.username} (${u.username})`])];
+ const visible=all.filter(a=>a.createdByTrainer===S.username||a.createdBy===S.username);
+ const rows=visible.map(a=>`<div class="module-row"><div><h4>${plSafe(a.title)}</h4><p>Content: ${plSafe(a.contentTitle||a.title)} · ${plSafe(a.batchNumber||a.batchName||'Individual assignment')} · ${plSafe(a.description||'')} · Due ${plSafe(a.dueDate||'—')}</p></div><span class="module-tag">${plSafe(a.status||'assigned')}</span></div>`).join('');
+ $('mainArea').innerHTML=`<div class="content">${plHeader('LEARNING DELIVERY','Learning Assignments','Assign learning content to one of your trainees or an entire batch.')}<section class="section-card" style="margin-top:14px"><h3>Assign Learning Content</h3><div class="module-form">${plField('Assignment title','plTAsTitle','e.g. Week 1 learning plan')}${plField('Learning content / module','plTAsContent','Exact course, topic, or lesson name')}${plSelect('Assign to','plTAsTarget',[['','Select trainee or batch'],...targets])}${plField('Due date','plTAsDue','','date')}${plArea('Instructions','plTAsDesc','What should the trainee study or complete?')}<div class="wide"><button class="module-btn primary" onclick="plTrainerCreateAssignment()">＋ Assign Learning Content</button></div></div></section><section class="section-card" style="margin-top:14px"><h3>Assignments created by you</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('You have not assigned any learning content yet.')}</section></div>`;
+};
+// Trainer notifications: only own notifications and recipients, no access to other trainers' messages.
+const plBaseRenderNotifications=plRenderNotifications;
+plRenderNotifications=async function(){
+ if(!plIsTrainer())return plBaseRenderNotifications();
+ S.screen='notifications';const users=(await plLoadUsers()).filter(u=>u.role==='employee'&&!u.disabled&&u.createdByTrainer===S.username),batches=plObj(await plRead('batches')).filter(plCanSeeBatch),all=plObj(await plRead('notifications'));
+ const own=all.filter(n=>n.createdByTrainer===S.username||n.createdBy===S.username);
+ const rows=own.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(n=>`<div class="module-row"><div><h4>${plSafe(n.title)}</h4><p>${plSafe(n.message)} · To: ${plSafe(n.targetUser||'Selected audience')} · ${new Date(n.createdAt||0).toLocaleString()}</p></div></div>`).join('');
+ const targets=[['all','All my active trainees'],...batches.map(b=>[`batch:${b.id}`,`Batch ${b.batchNumber||b.name}`]),...users.map(u=>[u.username,`${u.name||u.username} (${u.username})`])];
+ $('mainArea').innerHTML=`<div class="content">${plHeader('COMMUNICATION','My Notifications','Send updates to your own trainees or a batch you manage.')}<section class="section-card" style="margin-top:14px"><h3>Send Notification</h3><div class="module-form">${plField('Title','plTNTitle','Notification title')}${plSelect('Audience','plTNTarget',targets)}${plArea('Message','plTNMessage','Write your message...')}<div class="wide"><button class="module-btn primary" onclick="plTrainerSendNotification()">🔔 Send Notification</button></div></div></section><section class="section-card" style="margin-top:14px"><h3>Notifications sent by you</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('You have not sent any notifications yet.')}</section></div>`;
+};
+// Add the two operational tools to the Trainer navigation only.
+const plBaseNav=plNav;
+plNav=function(){
+ const host=$('extendedNav');if(!host)return;
+ if(!plIsTrainer())return plBaseNav();
+ host.innerHTML=`<div class="module-nav-label">TRAINER WORKSPACE</div><button class="module-nav" onclick="go('users')">👥 My Trainees</button><button class="module-nav" onclick="go('batches')">🗂️ My Batches</button><button class="module-nav" onclick="go('assignments')">🎯 Learning Assignments</button><button class="module-nav" onclick="go('notifications')">🔔 Notifications</button><button class="module-nav" onclick="go('exams')">📝 Exam Management</button><button class="module-nav" onclick="go('reports')">📊 Reports & Analytics</button>`;
+};
+
+
+/* ===== Trainer assessment assignment and scoped analytics ===== */
+async function plTrainerAssignExam(){
+ if(!plIsTrainer())return;
+ const examId=$('plTrainerExamSelect')?.value||'',target=$('plTrainerExamTarget')?.value||'';
+ if(!examId||!target)return plToast('Choose a published exam and a trainee or batch.');
+ const exam=await plRead('exams/'+examId);if(!exam||!exam.published)return plToast('Only exams published by Admin can be assigned.');
+ const users=(await plLoadUsers()).filter(u=>u.role==='employee'&&!u.disabled&&u.createdByTrainer===S.username);let recipients=[],batchId='';
+ if(target.startsWith('batch:')){batchId=target.slice(6);const b=await plRead('batches/'+batchId);if(!b||!plCanSeeBatch(b))return plToast('Batch not found in your workspace.');recipients=(b.trainees||[]).map(x=>users.find(u=>u.username===x)).filter(Boolean)}
+ else {const u=users.find(x=>x.username===target);if(plTrainerOwnsTrainee(u))recipients=[u]}
+ if(!recipients.length)return plToast('No trainees in the selected audience.');
+ try{const updates={};for(const u of recipients){updates['examAssignments/'+u.username+'/'+examId]={examId,title:exam.title,assignedBy:S.username,assignedByRole:'tracker',batchId:batchId||null,assignedAt:plNow(),status:'assigned'}}await db.ref().update(updates);await plAudit('Exam assigned by trainer',`examAssignments/${examId}`);plToast(`Exam assigned to ${recipients.length} trainee(s).`);await plRenderExams()}catch(e){console.error(e);plToast('Could not assign exam. Check Firebase Rules.')}
+}
+async function plTrainerExamResults(examId){
+ if(!plIsTrainer())return;const exam=await plRead('exams/'+examId);if(!exam)return;
+ const users=(await plLoadUsers()).filter(u=>u.role==='employee'&&u.createdByTrainer===S.username);const results=plObj(await plRead('examResults/'+examId));const own=results.filter(r=>users.some(u=>u.username===r.id));
+ const rows=users.map(u=>{const r=own.find(x=>x.id===u.username);return `<div class="module-row"><div><h4>${plSafe(u.name||u.username)}</h4><p>${plSafe(u.username)} · Batch ${plSafe(u.batchNumber||'Not assigned')}</p></div><span class="module-tag ${r?.passed?'ok':''}">${r?`${Number(r.score)||0}% · ${r.passed?'Passed':'Not passed'}`:'Not attempted'}</span></div>`}).join('');
+ $('mainArea').innerHTML=`<div class="content">${plHeader('ASSESSMENT ANALYTICS',plSafe(exam.title),'Results for your trainees only.',`<button class="module-btn" onclick="plRenderExams()">← Back</button>`)}<section class="section-card" style="margin-top:14px"><h3>Trainee Results</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No trainees found.')}</section></div>`;
+}
+const plRenderExamsBeforeTrainer=plRenderExams;
+plRenderExams=async function(){
+ if(!plIsTrainer())return plRenderExamsBeforeTrainer();
+ S.screen='exams';const exams=plObj(await plRead('exams')).filter(e=>e.published===true);const batches=plObj(await plRead('batches')).filter(plCanSeeBatch);const users=(await plLoadUsers()).filter(u=>u.role==='employee'&&!u.disabled&&u.createdByTrainer===S.username);
+ const targets=[...batches.map(b=>[`batch:${b.id}`,`Batch ${b.batchNumber||b.name}`]),...users.map(u=>[u.username,`${u.name||u.username} (${u.username})`])];
+ const assignments=await plRead('examAssignments')||{};
+ const rows=exams.map(e=>{const assigned=users.filter(u=>assignments[u.username]?.[e.id]);return `<div class="module-row"><div><h4>${plSafe(e.title)}</h4><p>${e.questions?.length||0} questions · Pass mark ${e.passMark||70}% · Assigned to ${assigned.length} of your trainees</p></div><div class="module-actions"><button class="module-btn" onclick="plTrainerExamResults('${e.id}')">Results</button></div></div>`}).join('');
+ $('mainArea').innerHTML=`<div class="content">${plHeader('ASSESSMENT','Exam Management','Choose exams published by Admin and assign them to your own trainees or batches.')}<section class="section-card" style="margin-top:14px"><h3>Assign an Admin Exam</h3>${exams.length?`<div class="module-form">${plSelect('Published exam','plTrainerExamSelect',[['','Select exam'],...exams.map(e=>[e.id,e.title])])}${plSelect('Assign to','plTrainerExamTarget',[['','Select trainee or batch'],...targets])}<div class="wide"><button class="module-btn primary" onclick="plTrainerAssignExam()">＋ Assign Exam</button></div></div>`:plEmpty('No published exams are available yet. Once Admin creates and publishes exams, they will appear here for assignment.')}<p class="module-muted">Trainers cannot create, edit, publish, or delete exams. Only exams published by Admin appear here.</p></section><section class="section-card" style="margin-top:14px"><h3>Published Exam Library</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('The exam library is currently empty. Admin-created and published exams will appear here automatically.')}</section></div>`;
+};
+const plRenderReportsBeforeTrainer=plRenderReports;
+plRenderReports=async function(){
+ if(!plIsTrainer())return plRenderReportsBeforeTrainer();
+ S.screen='reports';$('mainArea').innerHTML='<div class="loading">Building your trainee performance report…</div>';
+ try{const users=(await plLoadUsers()).filter(u=>u.role==='employee'&&u.createdByTrainer===S.username);const active=users.filter(u=>!u.disabled);const batches=plObj(await plRead('batches')).filter(plCanSeeBatch);const exams=plObj(await plRead('exams')).filter(e=>e.published===true);const assignments=plObj(await plRead('assignments')).filter(a=>a.createdByTrainer===S.username||a.createdBy===S.username);const assignmentMap=await plRead('examAssignments')||{};const resultNodes=await plRead('examResults')||{};let attempts=[];for(const e of exams){const node=resultNodes[e.id]||{};for(const [username,r] of Object.entries(node)){if(users.some(u=>u.username===username))attempts.push({...r,username,examId:e.id,examTitle:e.title})}}
+ const passed=attempts.filter(a=>a.passed).length,avg=attempts.length?Math.round(attempts.reduce((n,a)=>n+(Number(a.score)||0),0)/attempts.length):0,passRate=attempts.length?Math.round(passed/attempts.length*100):0;
+ const completed=active.map(u=>({u,done:Object.values(u.contentProgress||{}).flatMap(d=>Object.values(d||{})).flatMap(t=>Object.values(t||{})).filter(x=>x?.completed).length}));const totalDone=completed.reduce((n,x)=>n+x.done,0);const assignedCount=users.reduce((n,u)=>n+Object.keys(assignmentMap[u.username]||{}).length,0);
+ const rows=completed.sort((a,b)=>b.done-a.done).map(x=>{const userAttempts=attempts.filter(a=>a.username===x.u.username);const userAvg=userAttempts.length?Math.round(userAttempts.reduce((n,a)=>n+(Number(a.score)||0),0)/userAttempts.length):0;return `<div class="module-row"><div><h4>${plSafe(x.u.name||x.u.username)}</h4><p>${plSafe(x.u.username)} · Batch ${plSafe(x.u.batchNumber||'Not assigned')} · ${x.done} lessons completed · ${userAttempts.length} exams taken</p></div><span class="module-tag">${userAttempts.length?userAvg+'% avg':'No exam results'}</span></div>`}).join('');
+ $('mainArea').innerHTML=`<div class="content">${plHeader('LEARNING INTELLIGENCE','My Team Reports & Analytics','Performance and learning activity for trainees created by you.',`<button class="module-btn" onclick="plRenderReports()">Refresh</button>`)}<div class="module-kpis"><div class="module-kpi"><strong>${active.length}</strong><span>Active trainees</span></div><div class="module-kpi"><strong>${batches.length}</strong><span>My batches</span></div><div class="module-kpi"><strong>${avg}%</strong><span>Average exam score</span></div><div class="module-kpi"><strong>${passRate}%</strong><span>Exam pass rate</span></div></div><div class="module-grid"><section class="module-card"><h3>Assessment Overview</h3><p>${exams.length?`${exams.length} Admin-published exams available · ${assignedCount} trainee exam assignments · ${attempts.length} submitted attempts · ${passed} passes.`:'No Admin-published exams yet. Exam assignment and result analytics will populate automatically once Admin publishes the first exam.'}</p></section><section class="module-card"><h3>Learning Activity</h3><p>${totalDone} completed learning items across your active trainees · ${assignments.length} learning assignments created by you.</p></section></div><section class="section-card" style="margin-top:14px"><h3>Trainee Performance</h3>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No trainee activity found yet.')}</section></div>`;
+ }catch(e){console.error(e);renderSimple('⚠️','Reports unavailable','Could not load your trainee analytics. Check Firebase connection and permissions.')}};
+
 const plOriginalRenderHome=renderHome;
 renderHome=async function(){if(plIsAdmin()){await plRenderAdminHome();return}await plOriginalRenderHome();if(plIsTrainee()&&$('mainArea')){const c=$('mainArea').querySelector('.content');if(c)c.insertAdjacentHTML('beforeend',`<section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Your Learning Toolkit</h3><span>Keep moving forward</span></div><div class="quick-grid"><button class="quick" onclick="go('assignments')"><strong>🎯</strong>Assignments<small>Pending activities</small></button><button class="quick" onclick="go('exams')"><strong>📝</strong>My Exams<small>Knowledge checks</small></button><button class="quick" onclick="go('notifications')"><strong>🔔</strong>Updates<small>Latest guidance</small></button></div></section>`)}};
 // Extend navigation and route handling while preserving the original screens.
 const plOriginalRenderShell=renderShell;
 renderShell=function(){plOriginalRenderShell();plNav()};
 const plOriginalGo=go;
-go=async function(screen){const modules={users:plRenderUsers,batches:plRenderBatches,assignments:plRenderAssignments,exams:plRenderExams,notifications:plRenderNotifications,reports:plRenderReports,certificates:plRenderCertificates,feedback:plRenderFeedback,governance:plRenderGovernance};if(plIsTrainer()&&!['users','batches','tracker'].includes(screen)){renderSimple('🔒','Access denied','This section is not available to Trainer accounts.');return}if(modules[screen]){S.screen=screen;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if($('sidebar')?.classList.contains('open'))$('sidebar').classList.remove('open');try{await modules[screen]()}catch(e){console.error('Module error',screen,e);renderSimple('⚠️','Unable to load this section','Check your Firebase connection and database permissions, then try again.')}return}return plOriginalGo(screen)};
+go=async function(screen){const modules={users:plRenderUsers,batches:plRenderBatches,assignments:plRenderAssignments,exams:plRenderExams,notifications:plRenderNotifications,reports:plRenderReports,certificates:plRenderCertificates,feedback:plRenderFeedback,governance:plRenderGovernance};if(plIsTrainer()&&!['users','batches','tracker','assignments','notifications','exams','reports'].includes(screen)){renderSimple('🔒','Access denied','This section is not available to Trainer accounts.');return}if(modules[screen]){S.screen=screen;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if($('sidebar')?.classList.contains('open'))$('sidebar').classList.remove('open');try{await modules[screen]()}catch(e){console.error('Module error',screen,e);renderSimple('⚠️','Unable to load this section','Check your Firebase connection and database permissions, then try again.')}return}return plOriginalGo(screen)};
 
 </script>
 </body></html>
