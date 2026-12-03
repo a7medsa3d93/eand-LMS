@@ -1067,19 +1067,50 @@ async function plRenderUsers(){
  $('mainArea').innerHTML=`<div class="content">${plHeader('PEOPLE & ACCESS','User Management','Create Trainer and Trainee accounts, assign roles, and manage account access.')}<section class="section-card" style="margin-top:14px"><h3>Create account</h3><div class="module-form">${plField('Full name','plUserName','Full name')}${plField('Username','plUserUsername','e.g. ahmed.khaled')}${plField('Initial password','plUserPassword','At least 6 characters','password')}${plSelect('Account role','plUserRole',[['tracker','Trainer'],['employee','Trainee']])}${plSelect('Department','plUserDept',[['corporate','Corporate'],['consumer','Consumer'],['technical','Technical'],['non-telecom','Non-Telecom']])}<div class="wide"><button class="module-btn primary" onclick="plCreateUser()">＋ Create account</button></div></div><p class="module-muted" style="margin-top:10px">The account is created in Firebase Authentication and its LMS profile is saved in Realtime Database. The current Admin session stays signed in.</p></section><section class="section-card" style="margin-top:14px"><div class="section-title"><h3>Trainers & Trainees</h3><span>${users.length} accounts</span></div>${rows?`<div class="module-list">${rows}</div>`:plEmpty('No Trainer or Trainee accounts found.')}</section></div>`;
 }
 async function plCreateUser(){
- if(!plIsAdmin())return;const name=$('plUserName').value.trim(),username=$('plUserUsername').value.trim().toLowerCase(),password=$('plUserPassword').value,role=$('plUserRole').value,department=$('plUserDept').value;
- if(!name||!username||!password)return plToast('Complete all required fields.');if(!/^[a-z0-9._-]{3,30}$/.test(username))return plToast('Username must be 3–30 characters: letters, numbers, dot, dash or underscore.');if(password.length<6)return plToast('Password must be at least 6 characters.');if(!['tracker','employee'].includes(role))return plToast('Invalid account role.');
- if(await fbGet('users/'+username))return plToast('This username already exists.');
- let secondary;
+ const btn=document.querySelector('button[onclick="plCreateUser()"]');
+ if(!plIsAdmin()){plToast('Access denied. Admin permission is required.');return}
+ if(btn){btn.disabled=true;btn.dataset.originalText=btn.innerHTML;btn.innerHTML='Creating account…';}
+ const name=($('plUserName')?.value||'').trim();
+ const username=($('plUserUsername')?.value||'').trim().toLowerCase();
+ const password=$('plUserPassword')?.value||'';
+ const role=$('plUserRole')?.value||'';
+ const department=$('plUserDept')?.value||'';
  try{
-   secondary=firebase.apps.find(a=>a.name==='lmsAccountProvisioning')||firebase.initializeApp(firebaseConfig,'lmsAccountProvisioning');
-   const secondaryAuth=secondary.auth();const email=username+'@lms.internal';
-   const credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);
-   const uid=credential.user.uid;
-   const profile={name,username,email,uid,role,department,xp:0,level:1,streak:0,badges:[],createdAt:plNow(),createdBy:S.username,disabled:false};
-   try{await fbSet('users/'+username,profile)}catch(dbErr){await credential.user.delete().catch(()=>{});throw dbErr}
-   await secondaryAuth.signOut().catch(()=>{});plToast((role==='tracker'?'Trainer':'Trainee')+' account created successfully.');await plRenderUsers();
- }catch(e){console.error('Create user failed',e);plToast(e.code==='auth/email-already-in-use'?'This username already has an Authentication account.':(e.message||'Could not create account. Check Firebase Authentication and Database Rules.'))}
+   if(!name||!username||!password)throw new Error('Complete all required fields.');
+   if(!/^[a-z0-9._-]{3,30}$/.test(username))throw new Error('Username must be 3–30 characters: letters, numbers, dot, dash or underscore.');
+   if(password.length<6)throw new Error('Password must be at least 6 characters.');
+   if(!['tracker','employee'].includes(role))throw new Error('Invalid account role.');
+   const existing=await fbGet('users/'+username);
+   if(existing)throw new Error('This username already exists.');
+   const secondary=firebase.apps.find(a=>a.name==='lmsAccountProvisioning')||firebase.initializeApp(firebaseConfig,'lmsAccountProvisioning');
+   const secondaryAuth=secondary.auth();
+   const email=username+'@lms.internal';
+   let credential;
+   try{
+     credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);
+   }catch(authErr){
+     if(authErr.code==='auth/email-already-in-use')throw new Error('This username already has an Authentication account.');
+     if(authErr.code==='auth/operation-not-allowed')throw new Error('Email/Password sign-in is disabled in Firebase Authentication.');
+     if(authErr.code==='auth/unauthorized-domain')throw new Error('This website domain is not authorized in Firebase Authentication.');
+     if(authErr.code==='auth/weak-password')throw new Error('Password is too weak. Use at least 6 characters.');
+     throw authErr;
+   }
+   const profile={name,username,email,uid:credential.user.uid,role,department,xp:0,level:1,streak:0,badges:[],createdAt:plNow(),createdBy:S.username,disabled:false};
+   try{
+     await fbSet('users/'+username,profile);
+   }catch(dbErr){
+     await credential.user.delete().catch(()=>{});
+     throw new Error('Firebase created the login, but could not save the LMS profile. Check Realtime Database Rules: '+(dbErr.message||'permission denied'));
+   }
+   await secondaryAuth.signOut().catch(()=>{});
+   plToast((role==='tracker'?'Trainer':'Trainee')+' account created successfully.');
+   await plRenderUsers();
+ }catch(e){
+   console.error('Create user failed:',e);
+   plToast(e.message||'Could not create account. Check Firebase Authentication and Database Rules.');
+ }finally{
+   if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.originalText||'＋ Create account';delete btn.dataset.originalText;}
+ }
 }
 async function plEditUser(username){
  if(!plIsAdmin())return;const u=await fbGet('users/'+username);if(!u)return;const name=prompt('Full name',u.name||'');if(name===null)return;const department=prompt('Department: corporate, consumer, technical, non-telecom',u.department||'corporate');if(department===null)return;if(!['corporate','consumer','technical','non-telecom'].includes(department.trim()))return plToast('Invalid department.');
