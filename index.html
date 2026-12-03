@@ -989,7 +989,7 @@ const plIsTrainer=()=>S.role==='tracker';
 const plIsTrainee=()=>S.role==='employee';
 const plCanManage=()=>plIsAdmin()||plIsTrainer();
 const plSafe=(v)=>esc(v??'');
-function plToast(msg){const box=$('errorBox');if(!box)return;box.textContent=msg;box.style.cssText='position:fixed;bottom:18px;left:18px;z-index:99;background:#17171b;color:#fff;border:1px solid rgba(255,255,255,.15);padding:12px 16px;border-radius:12px;font-size:11px;max-width:90vw';setTimeout(()=>{box.style.display='none'},2800)}
+function plToast(msg){const box=$('errorBox');if(!box)return;box.textContent=msg;box.style.cssText='display:block;position:fixed;bottom:18px;left:18px;z-index:99999;background:#17171b;color:#fff;border:1px solid rgba(255,255,255,.25);padding:14px 18px;border-radius:12px;font-size:13px;line-height:1.5;max-width:min(520px,90vw);box-shadow:0 8px 28px rgba(0,0,0,.35)';clearTimeout(window.__plToastTimer);window.__plToastTimer=setTimeout(()=>{box.style.display='none'},7000)}
 function plNav(){const host=$('extendedNav');if(!host)return;let groups=[];if(plIsAdmin())groups=[['ADMIN WORKSPACE',[['users','👥 User Management'],['batches','🗂️ Batches'],['exams','📝 Exams & Question Bank'],['assignments','🎯 Learning Assignments'],['notifications','🔔 Notifications'],['reports','📈 Analytics & Reports'],['certificates','🏅 Certificates'],['feedback','💬 Feedback'],['governance','🛡️ Content Governance']]]];else if(plIsTrainer())groups=[['TRAINER WORKSPACE',[['batches','🗂️ My Batches'],['exams','📝 Exams'],['assignments','🎯 Assignments'],['notifications','🔔 Notifications'],['reports','📈 Performance Reports'],['feedback','💬 Feedback']]]];else groups=[['MY LEARNING',[['assignments','🎯 My Assignments'],['exams','📝 My Exams'],['notifications','🔔 Notifications'],['certificates','🏅 My Certificates'],['feedback','💬 Feedback']]]];host.innerHTML=groups.map(([label,items])=>`<div class="module-nav-label">${label}</div>${items.map(([id,title])=>`<button class="module-nav" onclick="go('${id}')">${title}</button>`).join('')}`).join('')}
 function plHeader(kicker,title,desc,actions=''){return `<section class="hero-panel"><div class="kicker">${kicker}</div><h2>${title}</h2><p>${desc}</p>${actions?`<div class="table-actions" style="margin-top:14px">${actions}</div>`:''}</section>`}
 function plField(label,id,placeholder='',type='text',wide=false){return `<label class="${wide?'wide':''}" style="display:block"><span class="module-muted">${label}</span><input id="${id}" class="module-input" type="${type}" placeholder="${placeholder}"></label>`}
@@ -1068,47 +1068,61 @@ async function plRenderUsers(){
 }
 async function plCreateUser(){
  const btn=document.querySelector('button[onclick="plCreateUser()"]');
- if(!plIsAdmin()){plToast('Access denied. Admin permission is required.');return}
- if(btn){btn.disabled=true;btn.dataset.originalText=btn.innerHTML;btn.innerHTML='Creating account…';}
+ if(!plIsAdmin()){plToast('Access denied: sign in with an Admin account.');return}
+ if(btn){btn.disabled=true;btn.dataset.originalText=btn.innerHTML;btn.innerHTML='Connecting to Firebase…';}
  const name=($('plUserName')?.value||'').trim();
  const username=($('plUserUsername')?.value||'').trim().toLowerCase();
  const password=$('plUserPassword')?.value||'';
  const role=$('plUserRole')?.value||'';
  const department=$('plUserDept')?.value||'';
+ let secondaryAuth=null, createdUser=null, profileSaved=false;
  try{
-   if(!name||!username||!password)throw new Error('Complete all required fields.');
-   if(!/^[a-z0-9._-]{3,30}$/.test(username))throw new Error('Username must be 3–30 characters: letters, numbers, dot, dash or underscore.');
-   if(password.length<6)throw new Error('Password must be at least 6 characters.');
-   if(!['tracker','employee'].includes(role))throw new Error('Invalid account role.');
-   const existing=await fbGet('users/'+username);
-   if(existing)throw new Error('This username already exists.');
+   if(!name||!username||!password)throw new Error('Fill in Full name, Username and Initial password.');
+   if(!/^[a-z0-9._-]{3,30}$/.test(username))throw new Error('Username must be 3–30 characters using letters, numbers, dot, dash or underscore.');
+   if(password.length<6)throw new Error('Password must contain at least 6 characters.');
+   if(!['tracker','employee'].includes(role))throw new Error('Select Trainer or Trainee.');
+   let existing;
+   try{existing=await fbGet('users/'+username)}
+   catch(e){throw new Error('Cannot check the Realtime Database users path. Firebase Database Rules must allow the signed-in Admin to read /users. Firebase says: '+(e.message||e.code||'permission denied'))}
+   if(existing)throw new Error('This username already exists in the LMS database.');
    const secondary=firebase.apps.find(a=>a.name==='lmsAccountProvisioning')||firebase.initializeApp(firebaseConfig,'lmsAccountProvisioning');
-   const secondaryAuth=secondary.auth();
+   secondaryAuth=secondary.auth();
    const email=username+'@lms.internal';
+   if(btn)btn.innerHTML='Creating Firebase Authentication user…';
    let credential;
-   try{
-     credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);
-   }catch(authErr){
-     if(authErr.code==='auth/email-already-in-use')throw new Error('This username already has an Authentication account.');
-     if(authErr.code==='auth/operation-not-allowed')throw new Error('Email/Password sign-in is disabled in Firebase Authentication.');
-     if(authErr.code==='auth/unauthorized-domain')throw new Error('This website domain is not authorized in Firebase Authentication.');
-     if(authErr.code==='auth/weak-password')throw new Error('Password is too weak. Use at least 6 characters.');
-     throw authErr;
+   try{credential=await secondaryAuth.createUserWithEmailAndPassword(email,password)}
+   catch(e){
+     const messages={
+       'auth/email-already-in-use':'This username already exists in Firebase Authentication.',
+       'auth/operation-not-allowed':'Enable Email/Password under Firebase Console → Authentication → Sign-in method.',
+       'auth/unauthorized-domain':'Add this website domain under Firebase Console → Authentication → Settings → Authorized domains.',
+       'auth/weak-password':'Password is too weak. Use at least 6 characters.',
+       'auth/network-request-failed':'Could not reach Firebase Authentication. Check the internet connection and Firebase availability.',
+       'auth/invalid-api-key':'The Firebase API key is invalid. Check firebaseConfig.'
+     };
+     throw new Error(messages[e.code]||('Firebase Authentication failed: '+(e.message||e.code||'unknown error')));
    }
-   const profile={name,username,email,uid:credential.user.uid,role,department,xp:0,level:1,streak:0,badges:[],createdAt:plNow(),createdBy:S.username,disabled:false};
+   createdUser=credential.user;
+   const profile={name,username,email,uid:createdUser.uid,role,department,xp:0,level:1,streak:0,badges:[],createdAt:Date.now(),createdBy:S.username,disabled:false};
+   if(btn)btn.innerHTML='Saving profile to Realtime Database…';
    try{
-     await fbSet('users/'+username,profile);
-   }catch(dbErr){
-     await credential.user.delete().catch(()=>{});
-     throw new Error('Firebase created the login, but could not save the LMS profile. Check Realtime Database Rules: '+(dbErr.message||'permission denied'));
+     await db.ref('users/'+username).set(profile);
+     const verify=await db.ref('users/'+username).once('value');
+     if(!verify.exists()||verify.val()?.uid!==createdUser.uid)throw new Error('Profile verification failed: the saved UID does not match.');
+     profileSaved=true;
+   }catch(e){
+     await createdUser.delete().catch(()=>{});
+     throw new Error('Authentication step was reached, but Realtime Database did not save /users/'+username+'. Check Firebase Console → Realtime Database → Rules and allow the Admin to write this path. Firebase says: '+(e.message||e.code||'write denied'));
    }
    await secondaryAuth.signOut().catch(()=>{});
-   plToast((role==='tracker'?'Trainer':'Trainee')+' account created successfully.');
+   plToast('Success! '+(role==='tracker'?'Trainer':'Trainee')+' account created in Firebase Authentication and Realtime Database.');
+   ['plUserName','plUserUsername','plUserPassword'].forEach(id=>{if($(id))$(id).value=''});
    await plRenderUsers();
  }catch(e){
-   console.error('Create user failed:',e);
-   plToast(e.message||'Could not create account. Check Firebase Authentication and Database Rules.');
+   console.error('Firebase account creation failed:',e);
+   plToast(e.message||'Account creation failed. Open browser console for the Firebase error.');
  }finally{
+   if(secondaryAuth)await secondaryAuth.signOut().catch(()=>{});
    if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.originalText||'＋ Create account';delete btn.dataset.originalText;}
  }
 }
